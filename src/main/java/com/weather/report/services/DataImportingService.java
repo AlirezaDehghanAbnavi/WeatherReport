@@ -81,7 +81,7 @@ public class DataImportingService {
         .findFirst()
         .orElse(null);
     /***********************************************************************/
-    if (currentSensor.getThreshold() != null){
+    if (currentSensor != null && currentSensor.getThreshold() != null){
       AlertingService.notifyThresholdViolation(Collections.emptyList(), currentSensor.getCode());
     }
   }

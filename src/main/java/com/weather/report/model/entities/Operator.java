@@ -1,22 +1,63 @@
 package com.weather.report.model.entities;
 
-/// An _operator_ is an entity that receives notifications when a threshold violation is detected.  
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+/// An _operator_ is an entity that receives notifications when a threshold violation is detected.
+@Entity
+@Table(name = "operators")
 public class Operator {
+  @Id
+  @Column(name = "email", nullable = false, updatable = false, unique = true)
+  private String email;
+
+  @Column(nullable = true)
+  private String firstName;
+
+  @Column(nullable = true)
+  private String lastName;
+
+  @Column(nullable = true)
+  private String phoneNumber;
+
+  public Operator(){
+    // JPA requirement
+  }
+
+  public Operator(String firstName, String lastName, String email, String phoneNumber){
+    this.firstName = firstName;
+    this.lastName = lastName;
+    this.email = email;
+    this.phoneNumber = phoneNumber;
+  }
 
   public String getFirstName() {
-    return null;
+    return firstName;
   }
 
   public String getLastName() {
-    return null;
+    return lastName;
   }
 
   public String getEmail() {
-    return null;
+    return email;
   }
 
   public String getPhoneNumber() {
-    return null;
+    return phoneNumber;
   }
 
+  public void setFirstName(String firstName) {
+    this.firstName = firstName;
+  }
+
+  public void setLastName(String lastName) {
+    this.lastName = lastName;
+  }
+
+  public void setPhoneNumber(String phoneNumber) {
+    this.phoneNumber = phoneNumber;
+  }
 }
