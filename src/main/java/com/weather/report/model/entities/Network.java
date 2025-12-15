@@ -13,11 +13,11 @@ import jakarta.persistence.Table;
 
 /// A _monitoring network_ that represents a logical set of system elements.
 ///
-/// It may have a list of _operators_ responsible for receiving notifications.
-///
+/// It may have a list of _operators_ responsible for receiving
+/// notifications. ///
 @Entity
 @Table(name = "networks")
-public class Network extends Timestamped{
+public class Network extends Timestamped {
   @Id
   @Column(name = "code", nullable = false, updatable = false, unique = true)
   private String code;
@@ -31,11 +31,11 @@ public class Network extends Timestamped{
   @ManyToMany
   private Set<Operator> operators = new HashSet<>();
 
-  public Network(){
+  public Network() {
     // JPA requirement
   }
 
-  public Network(String code, String name, String description){
+  public Network(String code, String name, String description) {
     this.code = code;
     this.name = name;
     this.description = description;
@@ -55,5 +55,21 @@ public class Network extends Timestamped{
 
   public String getDescription() {
     return description;
+  }
+
+  public void setName(String name) {
+    this.name = name;
+  }
+
+  public void setDescription(String description) {
+    this.description = description;
+  }
+
+  public void addOperator(Operator operator) {
+    operators.add(operator);
+  }
+
+  public void removeOperator(Operator operator) {
+    operators.remove(operator);
   }
 }

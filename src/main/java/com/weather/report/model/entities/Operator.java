@@ -1,8 +1,12 @@
 package com.weather.report.model.entities;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 /// An _operator_ is an entity that receives notifications when a threshold violation is detected.
@@ -21,6 +25,9 @@ public class Operator {
 
   @Column(nullable = true)
   private String phoneNumber;
+
+  @ManyToMany(mappedBy = "operators")
+  private Set<Operator> operators = new HashSet<>();
 
   public Operator(){
     // JPA requirement

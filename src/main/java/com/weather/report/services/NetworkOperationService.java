@@ -7,19 +7,32 @@ import com.weather.report.exceptions.ElementNotFoundException;
 import com.weather.report.exceptions.IdAlreadyInUseException;
 import com.weather.report.exceptions.InvalidInputDataException;
 import com.weather.report.exceptions.UnauthorizedException;
+import com.weather.report.model.UserType;
 import com.weather.report.model.entities.Network;
 import com.weather.report.model.entities.Operator;
+import com.weather.report.model.entities.User;
 import com.weather.report.operations.NetworkOperations;
 import com.weather.report.reports.NetworkReport;
 import com.weather.report.repositories.NetworkRepository;
+import com.weather.report.repositories.UserRepository;
 
 import jakarta.transaction.Transactional;
 
 public class NetworkOperationService implements NetworkOperations {
     private final NetworkRepository networkRepository;
+    private final UserRepository userRepository;
 
-    public NetworkOperationService(NetworkRepository networkRepository) {
+    public NetworkOperationService(NetworkRepository networkRepository, UserRepository userRepository) {
         this.networkRepository = networkRepository;
+        this.userRepository = userRepository;
+    }
+
+    private boolean isMaintainer(String username) {
+        User user = userRepository.read(username);
+        if (user == null || user.getType() == UserType.VIEWER) {
+            return false;
+        }
+        return true;
     }
 
     @Override
@@ -35,31 +48,64 @@ public class NetworkOperationService implements NetworkOperations {
             throw new InvalidInputDataException("Code must match NET_##");
         }
 
+        if (networkRepository.read(code) != null) {
+            throw new IdAlreadyInUseException("This ID is already in use");
+        }
+
         Network network = new Network(code, name, description);
         LocalDateTime now = LocalDateTime.now();
-        network.setCreatedBy(username);
         network.setCreatedAt(now);
+        network.setCreatedBy(username);
+        networkRepository.create(network);
 
-        return networkRepository.create(network);
-    }
-
-    private boolean isMaintainer(String username) {
-        if (username == null) return false;
-        return username.startsWith("MAINTAINER_");
+        return network;
     }
 
     @Override
     @Transactional
     public Network updateNetwork(String code, String name, String description, String username)
             throws InvalidInputDataException, ElementNotFoundException, UnauthorizedException {
-        return null;
+
+        if (!isMaintainer(username)) {
+            throw new UnauthorizedException("User not authorized");
+        }
+
+        if (code == null || !code.matches("NET_\\d{2}")) {
+            throw new InvalidInputDataException("Code must match NET_##");
+        }
+
+        Network network = networkRepository.read(code);
+        if (network == null) {
+            throw new ElementNotFoundException("Network not found");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        network.setName(name);
+        network.setDescription(description);
+        network.setModifiedBy(username);
+        network.setModifiedAt(now);
+        networkRepository.update(network);
+
+        return network;
     }
 
     @Override
     public Network deleteNetwork(String code, String username)
             throws InvalidInputDataException, ElementNotFoundException, UnauthorizedException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deleteNetwork'");
+        if (!isMaintainer(username)) {
+            throw new UnauthorizedException("User not authorized");
+        }
+
+        if (code == null || !code.matches("NET_\\d{2}")) {
+            throw new InvalidInputDataException("Code must match NET_##");
+        }
+
+        Network network = networkRepository.read(code);
+        if (network == null) {
+            throw new ElementNotFoundException("Network not found");
+        }
+        networkRepository.delete(code);
+        return network;
     }
 
     @Override
