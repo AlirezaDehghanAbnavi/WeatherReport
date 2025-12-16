@@ -6,7 +6,6 @@ import com.weather.report.persistence.PersistenceManager;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
 
 /**
  * Generic repository exposing basic CRUD operations backed by the persistence
@@ -100,11 +99,13 @@ public class CRUDRepository<T, ID> {
    * @return deleted entity
    */
   public T delete(ID id) {
+    em.getTransaction().begin();
     T entity = em.find(entityClass, id);
     if (entity == null) {
       return null;
     }
     em.remove(entity);
+    em.getTransaction().commit();
     return entity;
   }
 

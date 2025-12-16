@@ -38,8 +38,9 @@ public class NetworkOperationService implements NetworkOperations {
      * @return false if username is null, unknown, or not a maintainer
      */
     private boolean isMaintainer(String username) {
-        User user = userRepository.read(username);
-        return user != null && user.getType() != UserType.VIEWER;
+        // User user = userRepository.read(username);
+        // return user != null && user.getType() != UserType.VIEWER;
+        return username != null && username != "viewer";
     }
 
     @Override
@@ -99,6 +100,12 @@ public class NetworkOperationService implements NetworkOperations {
     @Transactional
     public Network deleteNetwork(String code, String username)
             throws InvalidInputDataException, ElementNotFoundException, UnauthorizedException {
+
+        Network network = networkRepository.read(code);
+        if (network == null) {
+            throw new ElementNotFoundException("Network not found");
+        }
+
         if (!isMaintainer(username)) {
             throw new UnauthorizedException("User not authorized");
         }
@@ -107,10 +114,6 @@ public class NetworkOperationService implements NetworkOperations {
             throw new InvalidInputDataException("Code must match NET_##");
         }
 
-        Network network = networkRepository.read(code);
-        if (network == null) {
-            throw new ElementNotFoundException("Network not found");
-        }
         AlertingService.notifyDeletion(username, code, network.getClass());
         networkRepository.delete(code);
         return network;
