@@ -185,6 +185,10 @@ public class NetworkOperationService implements NetworkOperations {
             throw new InvalidInputDataException("Network Code is missing");
         }
 
+        Network network = networkRepository.read(code);
+        if (network == null) {
+            throw new ElementNotFoundException("Network or Operator does not exist");
+        }
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getNetworkReport'");
     }
