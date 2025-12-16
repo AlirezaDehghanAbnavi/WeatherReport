@@ -9,28 +9,22 @@ import com.weather.report.exceptions.ElementNotFoundException;
 import com.weather.report.exceptions.IdAlreadyInUseException;
 import com.weather.report.exceptions.InvalidInputDataException;
 import com.weather.report.exceptions.UnauthorizedException;
-import com.weather.report.model.UserType;
 import com.weather.report.model.entities.Network;
 import com.weather.report.model.entities.Operator;
-import com.weather.report.model.entities.User;
 import com.weather.report.operations.NetworkOperations;
 import com.weather.report.reports.NetworkReport;
 import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.OperatorRepository;
-import com.weather.report.repositories.UserRepository;
 
 import jakarta.transaction.Transactional;
 
 public class NetworkOperationService implements NetworkOperations {
     private final NetworkRepository networkRepository;
     private final OperatorRepository operatorRepository;
-    private final UserRepository userRepository;
     private static final String NETWORK_CODE = "NET_\\d{2}";
 
-    public NetworkOperationService(NetworkRepository networkRepository, UserRepository userRepository,
-            OperatorRepository operatorRepository) {
+    public NetworkOperationService(NetworkRepository networkRepository, OperatorRepository operatorRepository) {
         this.networkRepository = networkRepository;
-        this.userRepository = userRepository;
         this.operatorRepository = operatorRepository;
     }
 
