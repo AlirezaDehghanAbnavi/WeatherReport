@@ -1,5 +1,10 @@
 package com.weather.report.operations;
 
+import com.weather.report.repositories.NetworkRepository;
+import com.weather.report.repositories.OperatorRepository;
+import com.weather.report.repositories.UserRepository;
+import com.weather.report.services.NetworkOperationService;
+
 /**
  * Central factory providing concrete implementations of the operations
  * interfaces.
@@ -16,7 +21,10 @@ public final class OperationsFactory {
    * @return implementation of {@link NetworkOperations} configured for R1/R4
    */
   public static NetworkOperations getNetworkOperations() {
-    return null;
+    NetworkRepository networkRepository = new NetworkRepository();
+    UserRepository userRepository = new UserRepository();
+    OperatorRepository operatorRepository = new OperatorRepository();
+    return new NetworkOperationService(networkRepository, userRepository, operatorRepository);
   }
 
   /**

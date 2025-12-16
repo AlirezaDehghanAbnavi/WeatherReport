@@ -27,7 +27,7 @@ public class Operator {
   private String phoneNumber;
 
   @ManyToMany(mappedBy = "operators")
-  private Set<Operator> operators = new HashSet<>();
+  private Set<Network> networks = new HashSet<>();
 
   public Operator(){
     // JPA requirement

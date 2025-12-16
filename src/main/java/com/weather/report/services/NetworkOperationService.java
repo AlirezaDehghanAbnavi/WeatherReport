@@ -39,27 +39,23 @@ public class NetworkOperationService implements NetworkOperations {
      */
     private boolean isMaintainer(String username) {
         User user = userRepository.read(username);
-        if (user == null || user.getType() == UserType.VIEWER) {
-            return false;
-        }
-        return true;
+        return user != null && user.getType() != UserType.VIEWER;
     }
 
     @Override
     @Transactional
     public Network createNetwork(String code, String name, String description, String username)
             throws IdAlreadyInUseException, InvalidInputDataException, UnauthorizedException {
-
-        if (!isMaintainer(username)) {
-            throw new UnauthorizedException("User not authorized");
-        }
-
         if (code == null || !code.matches(NETWORK_CODE)) {
             throw new InvalidInputDataException("Code must match NET_##");
         }
 
         if (networkRepository.read(code) != null) {
             throw new IdAlreadyInUseException("This network already exists");
+        }
+
+        if (!isMaintainer(username)) {
+            throw new UnauthorizedException("User not authorized");
         }
 
         Network network = new Network(code, name, description);
