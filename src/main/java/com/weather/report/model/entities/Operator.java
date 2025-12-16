@@ -17,10 +17,10 @@ public class Operator {
   @Column(name = "email", nullable = false, updatable = false, unique = true)
   private String email;
 
-  @Column(nullable = true)
+  @Column(nullable = false)
   private String firstName;
 
-  @Column(nullable = true)
+  @Column(nullable = false)
   private String lastName;
 
   @Column(nullable = true)
