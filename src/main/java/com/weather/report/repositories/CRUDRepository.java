@@ -2,7 +2,10 @@ package com.weather.report.repositories;
 
 import java.util.List;
 
+import com.weather.report.persistence.PersistenceManager;
+
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityManager;
 
 /**
  * Generic repository exposing basic CRUD operations backed by the persistence
@@ -17,6 +20,7 @@ import jakarta.persistence.Entity;
  */
 public class CRUDRepository<T, ID> {
 
+  protected EntityManager em;
   protected Class<T> entityClass;
 
   /**
@@ -25,12 +29,14 @@ public class CRUDRepository<T, ID> {
    * @param entityClass entity class handled by this repository
    */
   public CRUDRepository(Class<T> entityClass) {
+    this.entityClass = entityClass;
+    this.em = PersistenceManager.getEntityManager();
   }
 
   /**
    * Given an entity class retrieves the name of the entity to be used in the
    * queries.
-   * 
+   *
    * @return the name of the entity (to be used in queries)
    */
   protected String getEntityName() {
@@ -49,7 +55,8 @@ public class CRUDRepository<T, ID> {
    * @return persisted entity
    */
   public T create(T entity) {
-    return null;
+    em.persist(entity);
+    return entity;
   }
 
   /**
@@ -59,7 +66,7 @@ public class CRUDRepository<T, ID> {
    * @return found entity or {@code null} if absent
    */
   public T read(ID id) {
-    return null;
+    return em.find(entityClass, id);
   }
 
   /**
@@ -68,7 +75,8 @@ public class CRUDRepository<T, ID> {
    * @return list of all entities
    */
   public List<T> read() {
-    return null;
+    return em.createQuery("FROM " + getEntityName(), entityClass)
+        .getResultList();
   }
 
   /**
@@ -78,7 +86,7 @@ public class CRUDRepository<T, ID> {
    * @return updated entity
    */
   public T update(T entity) {
-    return null;
+    return em.merge(entity);
   }
 
   /**
@@ -88,7 +96,12 @@ public class CRUDRepository<T, ID> {
    * @return deleted entity
    */
   public T delete(ID id) {
-    return null;
+    T entity = em.find(entityClass, id);
+    if (entity == null) {
+      return null;
+    }
+    em.remove(entity);
+    return entity;
   }
 
 }
