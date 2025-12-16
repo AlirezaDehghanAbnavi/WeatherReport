@@ -55,9 +55,11 @@ public class CRUDRepository<T, ID> {
    * @param entity entity to persist
    * @return persisted entity
    */
-  @Transactional
   public T create(T entity) {
+    em.getTransaction().begin();
     em.persist(entity);
+    em.flush();
+    em.getTransaction().commit();
     return entity;
   }
 
@@ -67,7 +69,6 @@ public class CRUDRepository<T, ID> {
    * @param id entity identifier (primary key)
    * @return found entity or {@code null} if absent
    */
-  @Transactional
   public T read(ID id) {
     return em.find(entityClass, id);
   }
@@ -77,7 +78,6 @@ public class CRUDRepository<T, ID> {
    *
    * @return list of all entities
    */
-  @Transactional
   public List<T> read() {
     return em.createQuery("FROM " + getEntityName(), entityClass)
         .getResultList();
@@ -89,7 +89,6 @@ public class CRUDRepository<T, ID> {
    * @param entity entity with new state
    * @return updated entity
    */
-  @Transactional
   public T update(T entity) {
     return em.merge(entity);
   }
@@ -100,7 +99,6 @@ public class CRUDRepository<T, ID> {
    * @param id entity identifier (primary key)
    * @return deleted entity
    */
-  @Transactional
   public T delete(ID id) {
     T entity = em.find(entityClass, id);
     if (entity == null) {
