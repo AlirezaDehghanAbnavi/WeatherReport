@@ -13,6 +13,7 @@ import com.weather.report.model.entities.Network;
 import com.weather.report.model.entities.Operator;
 import com.weather.report.operations.NetworkOperations;
 import com.weather.report.reports.NetworkReport;
+import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.OperatorRepository;
 
@@ -21,11 +22,13 @@ import jakarta.transaction.Transactional;
 public class NetworkOperationService implements NetworkOperations {
     private final NetworkRepository networkRepository;
     private final OperatorRepository operatorRepository;
+    private final MeasurementRepository measurementRepository;
     private static final String NETWORK_CODE = "NET_\\d{2}";
 
-    public NetworkOperationService(NetworkRepository networkRepository, OperatorRepository operatorRepository) {
-        this.networkRepository = networkRepository;
-        this.operatorRepository = operatorRepository;
+    public NetworkOperationService() {
+        this.networkRepository = new NetworkRepository();
+        this.operatorRepository = new OperatorRepository();
+        this.measurementRepository = new MeasurementRepository();
     }
 
     /**
