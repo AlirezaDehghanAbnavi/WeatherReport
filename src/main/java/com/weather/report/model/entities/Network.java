@@ -1,12 +1,12 @@
 package com.weather.report.model.entities;
 
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
 import com.weather.report.model.Timestamped;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
@@ -28,7 +28,7 @@ public class Network extends Timestamped {
   @Column(nullable = true)
   private String description;
 
-  @ManyToMany
+  @ManyToMany(fetch = FetchType.EAGER)
   private Set<Operator> operators = new HashSet<>();
 
   public Network() {
@@ -41,7 +41,7 @@ public class Network extends Timestamped {
     this.description = description;
   }
 
-  public Collection<Operator> getOperators() {
+  public Set<Operator> getOperators() {
     return operators;
   }
 

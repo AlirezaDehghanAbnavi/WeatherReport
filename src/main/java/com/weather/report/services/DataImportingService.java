@@ -6,7 +6,6 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Collections;
 import java.util.Set;
 
 import com.weather.report.model.entities.Measurement;
@@ -83,15 +82,15 @@ public class DataImportingService {
         .orElse(null);
     /***********************************************************************/
     if (currentSensor != null && currentSensor.getThreshold() != null) {
+
       if (measurement.getValue() > currentSensor.getThreshold().getValue()) {
         NetworkRepository networkRepository = new NetworkRepository();
         Network network = networkRepository.read(measurement.getNetworkCode());
 
-        Set<Operator> operators = (network != null)
-            ? (Set<Operator>) network.getOperators()
-            : Collections.emptySet();
-
-        AlertingService.notifyThresholdViolation(operators, currentSensor.getName());
+        if (network != null) {
+          Set<Operator> operators = network.getOperators();
+          AlertingService.notifyThresholdViolation(operators, currentSensor.getCode());
+        }
       }
     }
   }
