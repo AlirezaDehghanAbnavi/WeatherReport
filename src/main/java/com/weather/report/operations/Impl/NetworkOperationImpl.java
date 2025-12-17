@@ -192,7 +192,6 @@ public class NetworkOperationImpl implements NetworkOperations {
         }
 
         List<Measurement> measurements = measurementRepository.readByNetwork(code, startDate, endDate);
-        new NetworkReportHelper();
 
         return new NetworkReportImpl(code, startDate, endDate,
                 NetworkReportHelper.numberOfMeasurements(measurements),
