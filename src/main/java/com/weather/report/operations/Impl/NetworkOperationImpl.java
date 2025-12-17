@@ -3,7 +3,9 @@ package com.weather.report.operations.Impl;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.stream.Collectors;
 
 import com.weather.report.exceptions.ElementNotFoundException;
@@ -15,6 +17,7 @@ import com.weather.report.model.entities.Network;
 import com.weather.report.model.entities.Operator;
 import com.weather.report.operations.NetworkOperations;
 import com.weather.report.reports.NetworkReport;
+import com.weather.report.reports.Report.Range;
 import com.weather.report.reports.Impl.NetworkReportImpl;
 import com.weather.report.reports.helper.NetworkReportHelper;
 import com.weather.report.repositories.MeasurementRepository;
@@ -192,12 +195,18 @@ public class NetworkOperationImpl implements NetworkOperations {
         }
 
         List<Measurement> measurements = measurementRepository.readByNetwork(code, startDate, endDate);
+        Long numberOfMeasurements = NetworkReportHelper.numberOfMeasurements(measurements);
+        List<String> mostActive = NetworkReportHelper.mostActiveGateways(measurements);
+        List<String> leastActive = NetworkReportHelper.leastActiveGateways(measurements);
+        Map<String, Double> loadRatio = NetworkReportHelper.gatewaysLoadRatio(measurements);
+        SortedMap<Range<LocalDateTime>, Long> histogram = NetworkReportHelper.histogram(measurements, startDate,
+                endDate);
 
         return new NetworkReportImpl(code, startDate, endDate,
-                NetworkReportHelper.numberOfMeasurements(measurements),
-                NetworkReportHelper.mostActiveGateways(measurements),
-                NetworkReportHelper.leastActiveGateways(measurements),
-                NetworkReportHelper.gatewaysLoadRatio(measurements),
-                NetworkReportHelper.histogram(measurements, startDate, endDate));
+                numberOfMeasurements,
+                mostActive,
+                leastActive,
+                loadRatio,
+                histogram);
     }
 }

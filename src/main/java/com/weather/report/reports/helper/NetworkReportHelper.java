@@ -13,13 +13,11 @@ import java.util.stream.Collectors;
 
 import com.weather.report.model.entities.Measurement;
 import com.weather.report.reports.Report.Range;
-import com.weather.report.services.ReportService;
 
 public class NetworkReportHelper {
 
-    private static DateTimeFormatter formatter() {
-        return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    }
+    public static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
+    public static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern(DATE_FORMAT);
 
     public static Long numberOfMeasurements(List<Measurement> measurements) {
         return measurements.stream().count();
@@ -63,6 +61,8 @@ public class NetworkReportHelper {
 
     public static Map<String, Double> gatewaysLoadRatio(List<Measurement> measurements) {
         Long total = numberOfMeasurements(measurements);
+        if (total == 0)
+            return Map.of();
 
         return measurements.stream()
                 .collect(Collectors.groupingBy(
@@ -72,18 +72,49 @@ public class NetworkReportHelper {
                                 count -> (double) count / total)));
     }
 
+    public static class TimeRange implements Range<LocalDateTime> {
+        private LocalDateTime start;
+        private LocalDateTime end;
+        private boolean last;
+
+        public TimeRange(LocalDateTime start, LocalDateTime end, boolean last) {
+            this.start = start;
+            this.end = end;
+            this.last = last;
+        }
+
+        @Override
+        public LocalDateTime getStart() {
+            return start;
+        }
+
+        @Override
+        public LocalDateTime getEnd() {
+            return end;
+        }
+
+        @Override
+        public boolean contains(LocalDateTime value) {
+            if (last) {
+                return !value.isBefore(start) && !value.isAfter(end);
+            } else {
+                return !value.isBefore(start) && value.isBefore(end);
+            }
+        }
+    }
+
     public static SortedMap<Range<LocalDateTime>, Long> histogram(List<Measurement> measurements,
             String startDateTime, String endDateTime) {
 
         LocalDateTime effectiveStart = startDateTime != null
-                ? LocalDateTime.parse(startDateTime, formatter())
+                ? LocalDateTime.parse(startDateTime, FORMATTER)
                 : measurements.stream()
                         .map(Measurement::getTimestamp)
                         .min(LocalDateTime::compareTo)
                         .orElse(null);
 
         LocalDateTime effectiveEnd = endDateTime != null
-                ? LocalDateTime.parse(endDateTime, formatter())
+                ? LocalDateTime.parse(endDateTime, FORMATTER)
                 : measurements.stream()
                         .map(Measurement::getTimestamp)
                         .max(LocalDateTime::compareTo)
@@ -103,30 +134,36 @@ public class NetworkReportHelper {
                 .sorted(Comparator.comparing(Measurement::getTimestamp))
                 .collect(Collectors.toList());
 
-        LocalDateTime startingBucket = effectiveStart;
+        LocalDateTime currentBucketStart = effectiveStart;
+        int measurementIndex = 0;
 
-        while (!startingBucket.isAfter(effectiveEnd)) {
-            LocalDateTime endingBucket = startingBucket.plus(1, granularity);
+        while (currentBucketStart.isBefore(effectiveEnd)) {
+            LocalDateTime nextBucketStart = currentBucketStart.plus(1, granularity);
 
-            if (!endingBucket.isAfter(startingBucket)) {
-                endingBucket = startingBucket.plusSeconds(1);
+            boolean isLast = !nextBucketStart.isBefore(effectiveEnd);
+            LocalDateTime currentBucketEnd = isLast ? effectiveEnd : nextBucketStart;
+
+            Range<LocalDateTime> timeRange = new TimeRange(currentBucketStart, currentBucketEnd, isLast);
+
+            long count = 0;
+            while (measurementIndex < sorted.size()) {
+                LocalDateTime ts = sorted.get(measurementIndex).getTimestamp();
+                if (timeRange.contains(ts)) {
+                    count++;
+                    measurementIndex++;
+                } else if (ts.isAfter(currentBucketEnd)) {
+                    break;
+                } else {
+                    measurementIndex++;
+                }
             }
 
-            boolean isLast = endingBucket.isAfter(effectiveEnd) || endingBucket.equals(effectiveEnd);
+            histogram.put(timeRange, count);
 
-            if (isLast) {
-                endingBucket = effectiveEnd;
-            }
+            if (isLast)
+                break;
 
-            Range<LocalDateTime> timeRange = new ReportService(startingBucket, endingBucket, isLast);
-
-            Long countMeasurement = sorted.stream()
-                    .filter(m -> timeRange.contains(m.getTimestamp()))
-                    .count();
-
-            histogram.put(timeRange, countMeasurement);
-
-            startingBucket = endingBucket;
+            currentBucketStart = nextBucketStart;
         }
 
         return histogram;

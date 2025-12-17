@@ -7,11 +7,15 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
+import java.util.Set;
 
 import com.weather.report.model.entities.Measurement;
+import com.weather.report.model.entities.Network;
+import com.weather.report.model.entities.Operator;
 import com.weather.report.model.entities.Sensor;
 import com.weather.report.repositories.CRUDRepository;
 import com.weather.report.repositories.MeasurementRepository;
+import com.weather.report.repositories.NetworkRepository;
 
 /**
  * Service responsible for importing measurements from CSV files and validating
@@ -22,8 +26,7 @@ public class DataImportingService {
   private static final String COMMA_DELIMITER = ",";
   private static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-
-  private DataImportingService(){
+  private DataImportingService() {
     // utility class
   }
 
@@ -34,13 +37,13 @@ public class DataImportingService {
    *
    * @param path to the CSV fil)e to import
    */
-  public static void storeMeasurements(String filePath){
+  public static void storeMeasurements(String filePath) {
     MeasurementRepository measurementRepository = new MeasurementRepository();
     try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
       br.readLine(); // skip first row
       String row;
 
-      while((row = br.readLine()) != null){
+      while ((row = br.readLine()) != null) {
         String[] columns = row.split(COMMA_DELIMITER);
 
         LocalDateTime timestamp = LocalDateTime.parse(columns[0].trim(), formatter);
@@ -53,11 +56,9 @@ public class DataImportingService {
         measurementRepository.create(measurement);
         checkMeasurement(measurement);
       }
-    }
-    catch (FileNotFoundException e) {
+    } catch (FileNotFoundException e) {
       e.printStackTrace();
-    }
-    catch (IOException e) {
+    } catch (IOException e) {
       e.printStackTrace();
     }
   }
@@ -81,8 +82,17 @@ public class DataImportingService {
         .findFirst()
         .orElse(null);
     /***********************************************************************/
-    if (currentSensor != null && currentSensor.getThreshold() != null){
-      AlertingService.notifyThresholdViolation(Collections.emptyList(), currentSensor.getCode());
+    if (currentSensor != null && currentSensor.getThreshold() != null) {
+      if (measurement.getValue() > currentSensor.getThreshold().getValue()) {
+        NetworkRepository networkRepository = new NetworkRepository();
+        Network network = networkRepository.read(measurement.getNetworkCode());
+
+        Set<Operator> operators = (network != null)
+            ? (Set<Operator>) network.getOperators()
+            : Collections.emptySet();
+
+        AlertingService.notifyThresholdViolation(operators, currentSensor.getName());
+      }
     }
   }
 }
