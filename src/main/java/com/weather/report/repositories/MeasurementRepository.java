@@ -17,7 +17,7 @@ public class MeasurementRepository extends CRUDRepository<Measurement, Long> {
   public List<Measurement> readByNetwork(String networkCode, String startDateTime, String endDateTime) {
 
     LocalDateTime start = startDateTime != null ? LocalDateTime.parse(startDateTime, formatter) : null;
-    LocalDateTime end = startDateTime != null ? LocalDateTime.parse(endDateTime, formatter) : null;
+    LocalDateTime end = endDateTime != null ? LocalDateTime.parse(endDateTime, formatter) : null;
 
     return read().stream()
         .filter(m -> networkCode.equals(m.getNetworkCode()))
@@ -25,5 +25,4 @@ public class MeasurementRepository extends CRUDRepository<Measurement, Long> {
             && (end == null || !m.getTimestamp().isAfter(end)))
         .toList();
   }
-
 }

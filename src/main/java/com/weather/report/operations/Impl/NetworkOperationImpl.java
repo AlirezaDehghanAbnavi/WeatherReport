@@ -16,6 +16,7 @@ import com.weather.report.model.entities.Operator;
 import com.weather.report.operations.NetworkOperations;
 import com.weather.report.reports.NetworkReport;
 import com.weather.report.reports.Impl.NetworkReportImpl;
+import com.weather.report.reports.helper.NetworkReportHelper;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.OperatorRepository;
@@ -40,8 +41,6 @@ public class NetworkOperationImpl implements NetworkOperations {
      * @return false if username is null, unknown, or not a maintainer
      */
     private boolean isMaintainer(String username) {
-        // User user = userRepository.read(username);
-        // return user != null && user.getType() != UserType.VIEWER;
         return username != null && !"viewer".equals(username);
     }
 
@@ -193,11 +192,13 @@ public class NetworkOperationImpl implements NetworkOperations {
         }
 
         List<Measurement> measurements = measurementRepository.readByNetwork(code, startDate, endDate);
-
-        Long numberOfMeasurements = (long) measurements.size();
+        new NetworkReportHelper();
 
         return new NetworkReportImpl(code, startDate, endDate,
-                numberOfMeasurements, null, null,
-                null, null);
+                NetworkReportHelper.numberOfMeasurements(measurements),
+                NetworkReportHelper.mostActiveGateways(measurements),
+                NetworkReportHelper.leastActiveGateways(measurements),
+                NetworkReportHelper.gatewaysLoadRatio(measurements),
+                null);
     }
 }
