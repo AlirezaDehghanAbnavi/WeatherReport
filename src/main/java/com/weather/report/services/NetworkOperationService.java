@@ -2,6 +2,7 @@ package com.weather.report.services;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -9,10 +10,12 @@ import com.weather.report.exceptions.ElementNotFoundException;
 import com.weather.report.exceptions.IdAlreadyInUseException;
 import com.weather.report.exceptions.InvalidInputDataException;
 import com.weather.report.exceptions.UnauthorizedException;
+import com.weather.report.model.entities.Measurement;
 import com.weather.report.model.entities.Network;
 import com.weather.report.model.entities.Operator;
 import com.weather.report.operations.NetworkOperations;
 import com.weather.report.reports.NetworkReport;
+import com.weather.report.reports.NetworkReportImpl;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.OperatorRepository;
@@ -21,14 +24,15 @@ import jakarta.transaction.Transactional;
 
 public class NetworkOperationService implements NetworkOperations {
     private final NetworkRepository networkRepository;
-    private final OperatorRepository operatorRepository;
     private final MeasurementRepository measurementRepository;
+    private final OperatorRepository operatorRepository;
     private static final String NETWORK_CODE = "NET_\\d{2}";
 
-    public NetworkOperationService() {
-        this.networkRepository = new NetworkRepository();
-        this.operatorRepository = new OperatorRepository();
-        this.measurementRepository = new MeasurementRepository();
+    public NetworkOperationService(NetworkRepository networkRepository, OperatorRepository operatorRepository,
+            MeasurementRepository measurementRepository) {
+        this.networkRepository = networkRepository;
+        this.measurementRepository = measurementRepository;
+        this.operatorRepository = operatorRepository;
     }
 
     /**
@@ -37,7 +41,7 @@ public class NetworkOperationService implements NetworkOperations {
     private boolean isMaintainer(String username) {
         // User user = userRepository.read(username);
         // return user != null && user.getType() != UserType.VIEWER;
-        return username != null && username != "viewer";
+        return username != null && !"viewer".equals(username);
     }
 
     @Override
@@ -186,7 +190,12 @@ public class NetworkOperationService implements NetworkOperations {
         if (network == null) {
             throw new ElementNotFoundException("Network or Operator does not exist");
         }
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getNetworkReport'");
+
+        List<Measurement> measurements = measurementRepository.readByNetwork(code, startDate, endDate);
+        Long numberOfMeasurements = (long) measurements.size();
+
+        return new NetworkReportImpl(code, startDate, endDate,
+                numberOfMeasurements, null, null,
+                null, null);
     }
 }

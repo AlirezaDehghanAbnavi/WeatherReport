@@ -1,5 +1,6 @@
 package com.weather.report.operations;
 
+import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.OperatorRepository;
 import com.weather.report.services.NetworkOperationService;
@@ -20,7 +21,10 @@ public final class OperationsFactory {
    * @return implementation of {@link NetworkOperations} configured for R1/R4
    */
   public static NetworkOperations getNetworkOperations() {
-    return new NetworkOperationService();
+    NetworkRepository NetworkRepository = new NetworkRepository();
+    OperatorRepository OperatorRepository = new OperatorRepository();
+    MeasurementRepository measurementRepository = new MeasurementRepository();
+    return new NetworkOperationService(NetworkRepository, OperatorRepository, measurementRepository);
   }
 
   /**
