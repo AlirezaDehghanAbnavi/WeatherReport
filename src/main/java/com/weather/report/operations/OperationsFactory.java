@@ -1,9 +1,9 @@
 package com.weather.report.operations;
 
+import com.weather.report.operations.Impl.NetworkOperationImpl;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.OperatorRepository;
-import com.weather.report.services.NetworkOperationService;
 
 /**
  * Central factory providing concrete implementations of the operations
@@ -24,7 +24,7 @@ public final class OperationsFactory {
     NetworkRepository NetworkRepository = new NetworkRepository();
     OperatorRepository OperatorRepository = new OperatorRepository();
     MeasurementRepository measurementRepository = new MeasurementRepository();
-    return new NetworkOperationService(NetworkRepository, OperatorRepository, measurementRepository);
+    return new NetworkOperationImpl(NetworkRepository, OperatorRepository, measurementRepository);
   }
 
   /**

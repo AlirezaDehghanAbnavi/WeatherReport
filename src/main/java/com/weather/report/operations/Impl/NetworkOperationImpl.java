@@ -1,4 +1,4 @@
-package com.weather.report.services;
+package com.weather.report.operations.Impl;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -15,20 +15,21 @@ import com.weather.report.model.entities.Network;
 import com.weather.report.model.entities.Operator;
 import com.weather.report.operations.NetworkOperations;
 import com.weather.report.reports.NetworkReport;
-import com.weather.report.reports.NetworkReportImpl;
+import com.weather.report.reports.Impl.NetworkReportImpl;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.OperatorRepository;
+import com.weather.report.services.AlertingService;
 
 import jakarta.transaction.Transactional;
 
-public class NetworkOperationService implements NetworkOperations {
+public class NetworkOperationImpl implements NetworkOperations {
     private final NetworkRepository networkRepository;
     private final MeasurementRepository measurementRepository;
     private final OperatorRepository operatorRepository;
     private static final String NETWORK_CODE = "NET_\\d{2}";
 
-    public NetworkOperationService(NetworkRepository networkRepository, OperatorRepository operatorRepository,
+    public NetworkOperationImpl(NetworkRepository networkRepository, OperatorRepository operatorRepository,
             MeasurementRepository measurementRepository) {
         this.networkRepository = networkRepository;
         this.measurementRepository = measurementRepository;
@@ -192,6 +193,7 @@ public class NetworkOperationService implements NetworkOperations {
         }
 
         List<Measurement> measurements = measurementRepository.readByNetwork(code, startDate, endDate);
+
         Long numberOfMeasurements = (long) measurements.size();
 
         return new NetworkReportImpl(code, startDate, endDate,

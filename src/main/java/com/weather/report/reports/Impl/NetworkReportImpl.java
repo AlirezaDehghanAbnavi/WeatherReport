@@ -1,10 +1,12 @@
-package com.weather.report.reports;
+package com.weather.report.reports.Impl;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
+
+import com.weather.report.reports.NetworkReport;
 
 public class NetworkReportImpl implements NetworkReport {
     private String code;
