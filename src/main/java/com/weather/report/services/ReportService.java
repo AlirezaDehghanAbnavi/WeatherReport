@@ -29,7 +29,8 @@ public class ReportService implements Range<LocalDateTime> {
     public boolean contains(LocalDateTime value) {
         if (last) {
             return !value.isBefore(start) && !value.isAfter(end);
+        } else {
+            return !value.isBefore(start) && value.isBefore(end);
         }
-        return !value.isBefore(start) && value.isBefore(end);
     }
 }

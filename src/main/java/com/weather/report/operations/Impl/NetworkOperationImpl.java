@@ -198,6 +198,6 @@ public class NetworkOperationImpl implements NetworkOperations {
                 NetworkReportHelper.mostActiveGateways(measurements),
                 NetworkReportHelper.leastActiveGateways(measurements),
                 NetworkReportHelper.gatewaysLoadRatio(measurements),
-                null);
+                NetworkReportHelper.histogram(measurements, startDate, endDate));
     }
 }

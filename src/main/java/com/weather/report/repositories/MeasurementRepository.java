@@ -7,8 +7,10 @@ import java.util.List;
 import com.weather.report.model.entities.Measurement;
 
 public class MeasurementRepository extends CRUDRepository<Measurement, Long> {
-  public static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
-  DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_FORMAT);
+
+  private static DateTimeFormatter formatter() {
+        return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    }
 
   public MeasurementRepository() {
     super(Measurement.class);
@@ -16,8 +18,8 @@ public class MeasurementRepository extends CRUDRepository<Measurement, Long> {
 
   public List<Measurement> readByNetwork(String networkCode, String startDateTime, String endDateTime) {
 
-    LocalDateTime start = startDateTime != null ? LocalDateTime.parse(startDateTime, formatter) : null;
-    LocalDateTime end = endDateTime != null ? LocalDateTime.parse(endDateTime, formatter) : null;
+    LocalDateTime start = startDateTime != null ? LocalDateTime.parse(startDateTime, formatter()) : null;
+    LocalDateTime end = endDateTime != null ? LocalDateTime.parse(endDateTime, formatter()) : null;
 
     return read().stream()
         .filter(m -> networkCode.equals(m.getNetworkCode()))
