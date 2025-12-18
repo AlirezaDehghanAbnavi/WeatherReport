@@ -89,7 +89,10 @@ public class CRUDRepository<T, ID> {
    * @return updated entity
    */
   public T update(T entity) {
-    return em.merge(entity);
+    em.getTransaction().begin();
+    em.merge(entity);
+    em.getTransaction().commit();
+    return entity;
   }
 
   /**
