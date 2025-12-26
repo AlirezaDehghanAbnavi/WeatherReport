@@ -17,6 +17,8 @@ public class Gateway extends Timestamped {
 
   private Collection<Parameter> parameters = new ArrayList<>();
 
+  public Gateway(){}
+
   public Gateway(String code, String name, String description){
     this.code = code;
     this.name = name;

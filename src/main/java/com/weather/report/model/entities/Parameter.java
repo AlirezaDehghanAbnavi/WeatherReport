@@ -36,7 +36,7 @@ public class Parameter {
   }
 
   public String getName() {
-    return null;
+    return name;
   }
 
   public void setDescription(String description){
@@ -44,15 +44,15 @@ public class Parameter {
   }
 
   public String getDescription() {
-    return null;
+    return description;
   }
 
   public void setValue(Double value){
     this.value = value;
   }
 
-  public double getValue() {
-    return -1;
+  public Double getValue() {
+    return value;
   }
 
 }
