@@ -30,7 +30,7 @@ public final class OperationsFactory {
    * @return implementation of {@link SensorOperations} configured for R3/R4
    */
   public static SensorOperations getSensorOperations() {
-    return null;
+    return new SensorOperationsImplementation();
   }
 
   /**

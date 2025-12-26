@@ -25,6 +25,7 @@ public class CRUDRepository<T, ID> {
    * @param entityClass entity class handled by this repository
    */
   public CRUDRepository(Class<T> entityClass) {
+    this.entityClass = entityClass;
   }
 
   /**
@@ -49,7 +50,15 @@ public class CRUDRepository<T, ID> {
    * @return persisted entity
    */
   public T create(T entity) {
-    return null;
+    var em = com.weather.report.persistence.PersistenceManager.getEntityManager();
+    try {
+      em.getTransaction().begin();
+      em.persist(entity);
+      em.getTransaction().commit();
+      return entity;
+    } finally {
+      em.close();
+    }
   }
 
   /**
@@ -59,7 +68,12 @@ public class CRUDRepository<T, ID> {
    * @return found entity or {@code null} if absent
    */
   public T read(ID id) {
-    return null;
+    var em = com.weather.report.persistence.PersistenceManager.getEntityManager();
+    try {
+      return em.find(this.entityClass, id);
+    } finally {
+      em.close();
+    }
   }
 
   /**
@@ -68,7 +82,13 @@ public class CRUDRepository<T, ID> {
    * @return list of all entities
    */
   public List<T> read() {
-    return null;
+    var em = com.weather.report.persistence.PersistenceManager.getEntityManager();
+    try {
+      String entityName = getEntityName();
+      return em.createQuery("from " + entityName, this.entityClass).getResultList();
+    } finally {
+      em.close();
+    }
   }
 
   /**
@@ -78,7 +98,15 @@ public class CRUDRepository<T, ID> {
    * @return updated entity
    */
   public T update(T entity) {
-    return null;
+    var em = com.weather.report.persistence.PersistenceManager.getEntityManager();
+    try {
+      em.getTransaction().begin();
+      T merged = em.merge(entity);
+      em.getTransaction().commit();
+      return merged;
+    } finally {
+      em.close();
+    }
   }
 
   /**
@@ -88,7 +116,18 @@ public class CRUDRepository<T, ID> {
    * @return deleted entity
    */
   public T delete(ID id) {
-    return null;
+    var em = com.weather.report.persistence.PersistenceManager.getEntityManager();
+    try {
+      em.getTransaction().begin();
+      T toDelete = em.find(this.entityClass, id);
+      if (toDelete != null) {
+        em.remove(toDelete);
+      }
+      em.getTransaction().commit();
+      return toDelete;
+    } finally {
+      em.close();
+    }
   }
 
 }
