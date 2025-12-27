@@ -1,8 +1,12 @@
 package com.weather.report.model.entities;
 
+import jakarta.persistence.Embeddable;
+
 /// A _parameter_ is a value associated with the gateway it belongs to.
 /// 
 /// It allows storing state or configuration information.
+
+@Embeddable
 public class Parameter {
 
   public static final String EXPECTED_MEAN_CODE = "EXPECTED_MEAN";

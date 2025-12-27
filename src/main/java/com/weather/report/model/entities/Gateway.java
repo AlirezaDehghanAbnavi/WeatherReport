@@ -5,16 +5,24 @@ import java.util.Collection;
 import java.util.List;
 
 import com.weather.report.model.Timestamped;
+import jakarta.persistence.*;;
 
 /// A _gateway_ groups multiple devices that monitor the same physical quantity.  
 /// 
 /// It can be configured through parameters that provide information about its state or values needed for interpreting the measurements.
+
+@Entity
+@Table(name = "gateways")
 public class Gateway extends Timestamped {
 
+  @Id
+  @Column(nullable =  false, unique = true)
   private String code;
+
   private String name;
   private String description;
 
+  @ElementCollection(fetch = FetchType.EAGER)
   private Collection<Parameter> parameters = new ArrayList<>();
 
   public Gateway(){}
