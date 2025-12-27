@@ -1,5 +1,6 @@
 package com.weather.report.model.entities;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
 /// A _parameter_ is a value associated with the gateway it belongs to.
@@ -16,6 +17,8 @@ public class Parameter {
   private String code;
   private String name;
   private String description;
+
+  @Column(name = "param_value")
   private Double value;
 
   public Parameter(){}

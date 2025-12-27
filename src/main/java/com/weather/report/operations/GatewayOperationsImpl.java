@@ -6,8 +6,8 @@ import com.weather.report.model.entities.Parameter;
 import com.weather.report.model.entities.User;
 import com.weather.report.model.UserType;
 import com.weather.report.reports.GatewayReport;
+import com.weather.report.reports.GatewayReportImpl;
 import com.weather.report.repositories.CRUDRepository;
-import com.weather.report.repositories.GatewayRepository;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.services.AlertingService;
 
@@ -31,10 +31,21 @@ public class GatewayOperationsImpl implements GatewayOperations{
                                     this.measurementRepository = measurementRepository;
                                 }
 
-    private void checkMaintainer(String username) throws UnauthorizedException {
-        User user = userRepository.read(username);
-        if (user == null || user.getType() != UserType.MAINTAINER) {
-            throw new UnauthorizedException("User not authorized!");
+    private void checkMaintainer(String username)
+        throws InvalidInputDataException, UnauthorizedException {
+
+    if (username == null || username.isBlank()) {
+        throw new InvalidInputDataException("Username cannot be null/blank");
+        }
+
+    User user = userRepository.read(username);
+
+    if (user == null) {
+        throw new UnauthorizedException("Unknown user: " + username);
+        }
+
+    if (user.getType() != UserType.MAINTAINER) {
+        throw new UnauthorizedException("User '" + username + "' is not authorized.");
         }
     }
 
@@ -56,8 +67,6 @@ public class GatewayOperationsImpl implements GatewayOperations{
 
             gateway.setCreatedBy(username);
             gateway.setCreatedAt(LocalDateTime.now());
-            gateway.setModifiedBy(username);
-            gateway.setModifiedAt(LocalDateTime.now());
 
             gatewayRepository.create(gateway);
 
@@ -127,8 +136,12 @@ public class GatewayOperationsImpl implements GatewayOperations{
 
             checkMaintainer(username);
 
-            if (gatewayCode == null){
+            if (gatewayCode == null || gatewayCode.isBlank()){
                 throw new InvalidInputDataException("Gateway code null");
+            }
+
+            if (code == null || code.isBlank()){
+                throw new InvalidInputDataException("Parameter code null");
             }
 
             Gateway gateway = gatewayRepository.read(gatewayCode);
@@ -136,10 +149,6 @@ public class GatewayOperationsImpl implements GatewayOperations{
                 throw new ElementNotFoundException("Gateway not found");
             }
 
-
-            if (code == null){
-                throw new InvalidInputDataException("Parameter code null");
-            }
 
             boolean exists = gateway.getParameters().stream().anyMatch(p -> p.getCode().equals(code));
             if (exists) {
@@ -151,7 +160,6 @@ public class GatewayOperationsImpl implements GatewayOperations{
 
             gateway.setModifiedBy(username);
             gateway.setModifiedAt(LocalDateTime.now());
-
             gatewayRepository.update(gateway);
             return param;
         }
@@ -162,11 +170,19 @@ public class GatewayOperationsImpl implements GatewayOperations{
 
         checkMaintainer(username);
 
-        if (gatewayCode == null) throw new InvalidInputDataException("Gateway code null");
-        Gateway gateway = gatewayRepository.read(gatewayCode);
-        if (gateway == null) throw new ElementNotFoundException("Gateway not found");
+        if (gatewayCode == null || gatewayCode.isBlank()){
+            throw new InvalidInputDataException("Gateway code null");
+        }
 
-        if (code == null) throw new InvalidInputDataException("Parameter code null");
+        if (code == null || code.isBlank()){
+            throw new InvalidInputDataException("Parameter code null");
+        }
+
+        Gateway gateway = gatewayRepository.read(gatewayCode);
+
+        if (gateway == null){
+            throw new ElementNotFoundException("Gateway not found");
+        }
 
         Optional<Parameter> paramOpt = gateway.getParameters().stream().filter(p -> p.getCode().equals(code))
                                         .findFirst();
@@ -187,10 +203,23 @@ public class GatewayOperationsImpl implements GatewayOperations{
     }
 
     @Override
-    public GatewayReport getGatewayReport(String code, String startDate, String endDate)
+    public GatewayReport getGatewayReport(String gatewayCode, String startDate, String endDate)
         throws ElementNotFoundException,InvalidInputDataException{
-            //to be completed later...
-            return null;
+            
+            if (gatewayCode == null) {
+                throw new InvalidInputDataException("Gateway code cannot be null");
+            }
+
+            Gateway gateway = gatewayRepository.read(gatewayCode);
+
+            if (gateway == null) {
+                throw new ElementNotFoundException("Gateway not found: " + gatewayCode);
+            }
+
+            List<com.weather.report.model.entities.Measurement> measurements = 
+            measurementRepository.readByGateway(gatewayCode, startDate, endDate);
+
+            return new GatewayReportImpl(gateway, startDate, endDate, measurements);
         }
 
 

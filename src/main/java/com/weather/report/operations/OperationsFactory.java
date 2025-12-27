@@ -1,5 +1,11 @@
 package com.weather.report.operations;
 
+import com.weather.report.model.entities.Gateway;
+import com.weather.report.model.entities.User;
+import com.weather.report.repositories.CRUDRepository;
+import com.weather.report.repositories.GatewayRepository;
+import com.weather.report.repositories.MeasurementRepository;
+
 /**
  * Central factory providing concrete implementations of the operations
  * interfaces.
@@ -7,6 +13,10 @@ package com.weather.report.operations;
  * the correct instances for requirements R1-R4.
  */
 public final class OperationsFactory {
+
+  private static final GatewayRepository gatewayRepo = new GatewayRepository();
+  private static final CRUDRepository<User, String> userRepo = new CRUDRepository<>(User.class);
+  private static final MeasurementRepository measurementRepo = new MeasurementRepository();
 
   private OperationsFactory() {
     // utility class
@@ -23,7 +33,7 @@ public final class OperationsFactory {
    * @return implementation of {@link GatewayOperations} configured for R2/R4
    */
   public static GatewayOperations getGatewayOperations() {
-    return null;
+    return new GatewayOperationsImpl(gatewayRepo, userRepo, measurementRepo);
   }
 
   /**

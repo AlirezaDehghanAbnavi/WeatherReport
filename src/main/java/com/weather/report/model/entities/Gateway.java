@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.List;
 
 import com.weather.report.model.Timestamped;
-import jakarta.persistence.*;;
+import jakarta.persistence.*;
 
 /// A _gateway_ groups multiple devices that monitor the same physical quantity.  
 /// 
