@@ -2,7 +2,6 @@ package com.weather.report.model.entities;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 
 import com.weather.report.model.Timestamped;
 import jakarta.persistence.*;
