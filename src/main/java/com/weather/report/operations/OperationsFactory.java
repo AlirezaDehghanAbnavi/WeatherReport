@@ -1,10 +1,12 @@
 package com.weather.report.operations;
 
-import com.weather.report.model.entities.Gateway;
 import com.weather.report.model.entities.User;
+import com.weather.report.operations.Impl.NetworkOperationImpl;
 import com.weather.report.repositories.CRUDRepository;
 import com.weather.report.repositories.GatewayRepository;
 import com.weather.report.repositories.MeasurementRepository;
+import com.weather.report.repositories.NetworkRepository;
+import com.weather.report.repositories.OperatorRepository;
 
 /**
  * Central factory providing concrete implementations of the operations
