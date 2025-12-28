@@ -1,11 +1,13 @@
 package com.weather.report.model.entities;
 
-import com.weather.report.exceptions.InvalidInputDataException;
 import com.weather.report.model.Timestamped;
 
-import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
+
 import jakarta.persistence.Table;
 
 /// A _sensor_ measures a physical quantity and periodically sends the
@@ -16,35 +18,23 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "sensors")
 public class Sensor extends Timestamped {
+
   @Id
-  @Column(name = "sensorCode", nullable = false, updatable = false, unique = true)
-  private String sensorCode;
-
-  @Column(nullable = true)
+  private String code;
   private String name;
-
-  @Column(nullable = true)
   private String description;
 
-  @Column(nullable = true)
+  @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
   private Threshold threshold;
 
-  private static final String SENSOR_CODE = "S_\\d{6}";
-
-  public Sensor() {
-    // JPA requirement
+  Sensor() {
+    // for JPA
   }
 
-  public Sensor(String code, String name, String description, Threshold threshold) throws InvalidInputDataException {
-
-    if (!code.matches(SENSOR_CODE)) {
-      throw new InvalidInputDataException("Sensor code should have format S_######");
-    }
-
-    this.sensorCode = code;
+  public Sensor(String code, String name, String description) {
+    this.code = code;
     this.name = name;
     this.description = description;
-    this.threshold = threshold;
   }
 
   public Threshold getThreshold() {
@@ -52,15 +42,27 @@ public class Sensor extends Timestamped {
   }
 
   public String getCode() {
-    return sensorCode;
+    return code;
   }
 
   public String getName() {
     return name;
   }
 
+  public void setName(String name) {
+    this.name = name;
+  }
+
   public String getDescription() {
     return description;
+  }
+
+  public void setDescription(String description) {
+    this.description = description;
+  }
+
+  public void setThreshold(Threshold threshold) {
+    this.threshold = threshold;
   }
 
 }

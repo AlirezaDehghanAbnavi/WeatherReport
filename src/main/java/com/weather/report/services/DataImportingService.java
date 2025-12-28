@@ -12,6 +12,7 @@ import com.weather.report.model.entities.Measurement;
 import com.weather.report.model.entities.Network;
 import com.weather.report.model.entities.Operator;
 import com.weather.report.model.entities.Sensor;
+import com.weather.report.model.entities.Threshold;
 import com.weather.report.repositories.CRUDRepository;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.repositories.NetworkRepository;
@@ -81,16 +82,31 @@ public class DataImportingService {
         .findFirst()
         .orElse(null);
     /***********************************************************************/
-    if (currentSensor != null && currentSensor.getThreshold() != null) {
+    if (currentSensor == null) {
+      return;
+    }
+    Threshold threshold = currentSensor.getThreshold();
+    if (threshold == null) {
+      return;
+    }
 
-      if (measurement.getValue() > currentSensor.getThreshold().getValue()) {
-        NetworkRepository networkRepository = new NetworkRepository();
-        Network network = networkRepository.read(measurement.getNetworkCode());
+    boolean violation = switch (threshold.getType()) {
+      case GREATER_THAN -> measurement.getValue() > threshold.getValue();
+      case GREATER_OR_EQUAL -> measurement.getValue() >= threshold.getValue();
+      case LESS_THAN -> measurement.getValue() < threshold.getValue();
+      case LESS_OR_EQUAL -> measurement.getValue() <= threshold.getValue();
+      case EQUAL -> measurement.getValue() == threshold.getValue();
+      case NOT_EQUAL -> measurement.getValue() != threshold.getValue();
+    };
 
-        if (network != null) {
-          Set<Operator> operators = network.getOperators();
-          AlertingService.notifyThresholdViolation(operators, currentSensor.getCode());
-        }
+    if (violation) {
+
+      NetworkRepository networkRepository = new NetworkRepository();
+      Network network = networkRepository.read(measurement.getNetworkCode());
+
+      if (network != null) {
+        Set<Operator> operators = network.getOperators();
+        AlertingService.notifyThresholdViolation(operators, currentSensor.getCode());
       }
     }
   }

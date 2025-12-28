@@ -9,6 +9,8 @@
         <class>com.weather.report.model.entities.Operator</class>
         <class>com.weather.report.model.entities.Measurement</class>
         <class>com.weather.report.model.entities.Gateway</class>
+        <class>com.weather.report.model.entities.Sensor</class>
+        <class>com.weather.report.model.entities.Threshold</class>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver" />
             <property name="jakarta.persistence.jdbc.url"

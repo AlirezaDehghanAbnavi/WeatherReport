@@ -38,5 +38,4 @@ public class MeasurementRepository extends CRUDRepository<Measurement, Long> {
         .collect(Collectors.toList());
   }
 
-
 }

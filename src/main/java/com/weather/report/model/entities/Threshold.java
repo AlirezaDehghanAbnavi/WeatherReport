@@ -2,7 +2,13 @@ package com.weather.report.model.entities;
 
 import com.weather.report.model.ThresholdType;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
 import jakarta.persistence.Table;
 
 /// A _threshold_ defines an acceptable limit for the values measured by a
@@ -14,24 +20,38 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "thresholds")
 public class Threshold {
-  private Double value;
-  private ThresholdType thresholdType;
 
-  public Threshold() {
-    // JPA Requirement
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @Enumerated
+  private ThresholdType type;
+  @Column(name = "threshold_value")
+  private double value;
+
+  Threshold() {
+    // for JPA
   }
 
-  public Threshold(Double value, ThresholdType thresholdType) {
+  public Threshold(ThresholdType type, double value) {
+    this.type = type;
     this.value = value;
-    this.thresholdType = thresholdType;
   }
 
   public double getValue() {
     return value;
   }
 
-  public ThresholdType getType() {
-    return thresholdType;
+  public void setValue(double value) {
+    this.value = value;
   }
 
+  public ThresholdType getType() {
+    return type;
+  }
+
+  public void setType(ThresholdType type) {
+    this.type = type;
+  }
 }

@@ -56,15 +56,16 @@ public class CRUDRepository<T, ID> {
     EntityManager em = PersistenceManager.getEntityManager();
     EntityTransaction et = em.getTransaction();
     try {
-        et.begin();
-        em.persist(entity);
-        et.commit();
-        return entity;
+      et.begin();
+      em.persist(entity);
+      et.commit();
+      return entity;
     } catch (Exception e) {
-        if (et.isActive()) et.rollback();
-        throw e;
+      if (et.isActive())
+        et.rollback();
+      throw e;
     } finally {
-        em.close();
+      em.close();
     }
   }
 
@@ -77,9 +78,9 @@ public class CRUDRepository<T, ID> {
   public T read(ID id) {
     EntityManager em = PersistenceManager.getEntityManager();
     try {
-        return em.find(entityClass, id);
+      return em.find(entityClass, id);
     } finally {
-        em.close();
+      em.close();
     }
   }
 
@@ -91,9 +92,9 @@ public class CRUDRepository<T, ID> {
   public List<T> read() {
     EntityManager em = PersistenceManager.getEntityManager();
     try {
-        return em.createQuery("FROM " + getEntityName(), entityClass).getResultList();
+      return em.createQuery("FROM " + getEntityName(), entityClass).getResultList();
     } finally {
-        em.close();
+      em.close();
     }
   }
 
@@ -107,15 +108,16 @@ public class CRUDRepository<T, ID> {
     EntityManager em = PersistenceManager.getEntityManager();
     EntityTransaction et = em.getTransaction();
     try {
-        et.begin();
-        T merged = em.merge(entity);
-        et.commit();
-        return merged;
+      et.begin();
+      T merged = em.merge(entity);
+      et.commit();
+      return merged;
     } catch (Exception e) {
-        if (et.isActive()) et.rollback();
-        throw e;
+      if (et.isActive())
+        et.rollback();
+      throw e;
     } finally {
-        em.close();
+      em.close();
     }
   }
 
@@ -129,18 +131,19 @@ public class CRUDRepository<T, ID> {
     EntityManager em = PersistenceManager.getEntityManager();
     EntityTransaction et = em.getTransaction();
     try {
-        et.begin();
-        T entity = em.find(entityClass, id);
-        if (entity != null) {
-            em.remove(entity);
-        }
-        et.commit();
-        return entity;
+      et.begin();
+      T entity = em.find(entityClass, id);
+      if (entity != null) {
+        em.remove(entity);
+      }
+      et.commit();
+      return entity;
     } catch (Exception e) {
-        if (et.isActive()) et.rollback();
-        throw e;
+      if (et.isActive())
+        et.rollback();
+      throw e;
     } finally {
-        em.close();
+      em.close();
     }
   }
 
