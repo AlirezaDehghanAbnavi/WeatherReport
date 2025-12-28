@@ -9,11 +9,16 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
-/// A _threshold_ defines an acceptable limit for the values measured by a sensor.
-/// 
-/// It **always** consists of a numeric value and a 
-/// [ThresholdType][com.weather.report.model.ThresholdType] that the system must apply to decide whether a measurement is anomalous.
+import jakarta.persistence.Table;
+
+/// A _threshold_ defines an acceptable limit for the values measured by a
+/// sensor.
+///
+/// It **always** consists of a numeric value and a
+/// [ThresholdType][com.weather.report.model.ThresholdType] that the system must
+/// apply to decide whether a measurement is anomalous.
 @Entity
+@Table(name = "thresholds")
 public class Threshold {
 
   @Id
@@ -49,5 +54,4 @@ public class Threshold {
   public void setType(ThresholdType type) {
     this.type = type;
   }
-
 }

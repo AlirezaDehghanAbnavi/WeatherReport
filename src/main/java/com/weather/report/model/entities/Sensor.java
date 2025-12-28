@@ -8,10 +8,15 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 
-/// A _sensor_ measures a physical quantity and periodically sends the corresponding measurements.
-/// 
-/// A sensor may have a _threshold_ defined by the user to detect anomalous behaviours.
+import jakarta.persistence.Table;
+
+/// A _sensor_ measures a physical quantity and periodically sends the
+/// corresponding measurements.
+///
+/// A sensor may have a _threshold_ defined by the user to detect
+/// anomalous behaviours.
 @Entity
+@Table(name = "sensors")
 public class Sensor extends Timestamped {
 
   @Id
@@ -36,10 +41,6 @@ public class Sensor extends Timestamped {
     return threshold;
   }
 
-  public void setThreshold(Threshold threshold) {
-    this.threshold = threshold;
-  }
-
   public String getCode() {
     return code;
   }
@@ -58,6 +59,10 @@ public class Sensor extends Timestamped {
 
   public void setDescription(String description) {
     this.description = description;
+  }
+
+  public void setThreshold(Threshold threshold) {
+    this.threshold = threshold;
   }
 
 }

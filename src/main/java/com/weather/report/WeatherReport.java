@@ -12,7 +12,7 @@ import com.weather.report.services.DataImportingService;
 
 public class WeatherReport {
   public static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
-
+  
   private final NetworkOperations networks = OperationsFactory.getNetworkOperations();
   private final GatewayOperations gateways = OperationsFactory.getGatewayOperations();
   private final SensorOperations sensors = OperationsFactory.getSensorOperations();

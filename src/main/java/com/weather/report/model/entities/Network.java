@@ -1,28 +1,75 @@
 package com.weather.report.model.entities;
 
-import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.weather.report.model.Timestamped;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
 
 /// A _monitoring network_ that represents a logical set of system elements.
-/// 
-/// It may have a list of _operators_ responsible for receiving notifications.
+///
+/// It may have a list of _operators_ responsible for receiving
+/// notifications. ///
+@Entity
+@Table(name = "networks")
 public class Network extends Timestamped {
+  @Id
+  @Column(name = "code", nullable = false, updatable = false, unique = true)
+  private String code;
 
-  public Collection<Operator> getOperators() {
-    return null;
+  @Column(nullable = true)
+  private String name;
+
+  @Column(nullable = true)
+  private String description;
+
+  @ManyToMany(fetch = FetchType.EAGER)
+  private Set<Operator> operators = new HashSet<>();
+
+  public Network() {
+    // JPA requirement
+  }
+
+  public Network(String code, String name, String description) {
+    this.code = code;
+    this.name = name;
+    this.description = description;
+  }
+
+  public Set<Operator> getOperators() {
+    return operators;
   }
 
   public String getCode() {
-    return null;
+    return code;
   }
 
   public String getName() {
-    return null;
+    return name;
   }
 
   public String getDescription() {
-    return null;
+    return description;
   }
 
+  public void setName(String name) {
+    this.name = name;
+  }
+
+  public void setDescription(String description) {
+    this.description = description;
+  }
+
+  public void addOperator(Operator operator) {
+    operators.add(operator);
+  }
+
+  public void removeOperator(Operator operator) {
+    operators.remove(operator);
+  }
 }
