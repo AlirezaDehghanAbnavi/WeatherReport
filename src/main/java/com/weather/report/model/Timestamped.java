@@ -2,14 +2,22 @@ package com.weather.report.model;
 
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.MappedSuperclass;
+
 /**
  * Base class carrying audit metadata (creator/updater and timestamps).
  */
+@MappedSuperclass
 public class Timestamped {
 
+  @Column
   private String createdBy;
+  @Column
   private LocalDateTime createdAt;
+  @Column
   private String modifiedBy;
+  @Column
   private LocalDateTime modifiedAt;
 
   /**

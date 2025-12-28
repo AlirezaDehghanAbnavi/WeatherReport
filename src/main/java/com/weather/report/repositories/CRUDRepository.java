@@ -2,10 +2,7 @@ package com.weather.report.repositories;
 
 import java.util.List;
 
-import com.weather.report.persistence.PersistenceManager;
-
 import jakarta.persistence.Entity;
-import jakarta.persistence.EntityManager;
 
 /**
  * Generic repository exposing basic CRUD operations backed by the persistence
@@ -20,7 +17,6 @@ import jakarta.persistence.EntityManager;
  */
 public class CRUDRepository<T, ID> {
 
-  protected EntityManager em;
   protected Class<T> entityClass;
 
   /**
@@ -30,13 +26,12 @@ public class CRUDRepository<T, ID> {
    */
   public CRUDRepository(Class<T> entityClass) {
     this.entityClass = entityClass;
-    this.em = PersistenceManager.getEntityManager();
   }
 
   /**
    * Given an entity class retrieves the name of the entity to be used in the
    * queries.
-   *
+   * 
    * @return the name of the entity (to be used in queries)
    */
   protected String getEntityName() {
@@ -55,11 +50,15 @@ public class CRUDRepository<T, ID> {
    * @return persisted entity
    */
   public T create(T entity) {
-    em.getTransaction().begin();
-    em.persist(entity);
-    em.flush();
-    em.getTransaction().commit();
-    return entity;
+    var em = com.weather.report.persistence.PersistenceManager.getEntityManager();
+    try {
+      em.getTransaction().begin();
+      em.persist(entity);
+      em.getTransaction().commit();
+      return entity;
+    } finally {
+      em.close();
+    }
   }
 
   /**
@@ -69,7 +68,12 @@ public class CRUDRepository<T, ID> {
    * @return found entity or {@code null} if absent
    */
   public T read(ID id) {
-    return em.find(entityClass, id);
+    var em = com.weather.report.persistence.PersistenceManager.getEntityManager();
+    try {
+      return em.find(this.entityClass, id);
+    } finally {
+      em.close();
+    }
   }
 
   /**
@@ -78,8 +82,13 @@ public class CRUDRepository<T, ID> {
    * @return list of all entities
    */
   public List<T> read() {
-    return em.createQuery("FROM " + getEntityName(), entityClass)
-        .getResultList();
+    var em = com.weather.report.persistence.PersistenceManager.getEntityManager();
+    try {
+      String entityName = getEntityName();
+      return em.createQuery("from " + entityName, this.entityClass).getResultList();
+    } finally {
+      em.close();
+    }
   }
 
   /**
@@ -89,10 +98,15 @@ public class CRUDRepository<T, ID> {
    * @return updated entity
    */
   public T update(T entity) {
-    em.getTransaction().begin();
-    em.merge(entity);
-    em.getTransaction().commit();
-    return entity;
+    var em = com.weather.report.persistence.PersistenceManager.getEntityManager();
+    try {
+      em.getTransaction().begin();
+      T merged = em.merge(entity);
+      em.getTransaction().commit();
+      return merged;
+    } finally {
+      em.close();
+    }
   }
 
   /**
@@ -102,14 +116,18 @@ public class CRUDRepository<T, ID> {
    * @return deleted entity
    */
   public T delete(ID id) {
-    em.getTransaction().begin();
-    T entity = em.find(entityClass, id);
-    if (entity == null) {
-      return null;
+    var em = com.weather.report.persistence.PersistenceManager.getEntityManager();
+    try {
+      em.getTransaction().begin();
+      T toDelete = em.find(this.entityClass, id);
+      if (toDelete != null) {
+        em.remove(toDelete);
+      }
+      em.getTransaction().commit();
+      return toDelete;
+    } finally {
+      em.close();
     }
-    em.remove(entity);
-    em.getTransaction().commit();
-    return entity;
   }
 
 }
