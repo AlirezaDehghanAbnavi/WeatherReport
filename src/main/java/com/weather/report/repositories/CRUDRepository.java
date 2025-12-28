@@ -2,6 +2,7 @@ package com.weather.report.repositories;
 
 import java.util.List;
 
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
@@ -20,6 +21,7 @@ import com.weather.report.persistence.PersistenceManager;
  */
 public class CRUDRepository<T, ID> {
 
+  protected EntityManager em;
   protected Class<T> entityClass;
 
   /**
@@ -34,7 +36,7 @@ public class CRUDRepository<T, ID> {
   /**
    * Given an entity class retrieves the name of the entity to be used in the
    * queries.
-   * 
+   *
    * @return the name of the entity (to be used in queries)
    */
   protected String getEntityName() {
@@ -143,5 +145,4 @@ public class CRUDRepository<T, ID> {
         em.close();
     }
   }
-
 }

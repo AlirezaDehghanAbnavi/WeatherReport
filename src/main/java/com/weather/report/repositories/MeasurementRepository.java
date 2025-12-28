@@ -1,7 +1,6 @@
 package com.weather.report.repositories;
 
 import com.weather.report.model.entities.Measurement;
-
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -37,6 +36,4 @@ public class MeasurementRepository extends CRUDRepository<Measurement, Long> {
             && (end == null || !m.getTimestamp().isAfter(end)))
         .collect(Collectors.toList());
   }
-
-
 }
