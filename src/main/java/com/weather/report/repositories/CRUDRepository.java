@@ -2,10 +2,10 @@ package com.weather.report.repositories;
 
 import java.util.List;
 
-import com.weather.report.persistence.PersistenceManager;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
+import com.weather.report.persistence.PersistenceManager;
 
 /**
  * Generic repository exposing basic CRUD operations backed by the persistence
@@ -20,7 +20,6 @@ import jakarta.persistence.EntityManager;
  */
 public class CRUDRepository<T, ID> {
 
-  protected EntityManager em;
   protected Class<T> entityClass;
 
   /**
@@ -30,13 +29,12 @@ public class CRUDRepository<T, ID> {
    */
   public CRUDRepository(Class<T> entityClass) {
     this.entityClass = entityClass;
-    this.em = PersistenceManager.getEntityManager();
   }
 
   /**
    * Given an entity class retrieves the name of the entity to be used in the
    * queries.
-   *
+   * 
    * @return the name of the entity (to be used in queries)
    */
   protected String getEntityName() {
@@ -55,11 +53,19 @@ public class CRUDRepository<T, ID> {
    * @return persisted entity
    */
   public T create(T entity) {
-    em.getTransaction().begin();
-    em.persist(entity);
-    em.flush();
-    em.getTransaction().commit();
-    return entity;
+    EntityManager em = PersistenceManager.getEntityManager();
+    EntityTransaction et = em.getTransaction();
+    try {
+        et.begin();
+        em.persist(entity);
+        et.commit();
+        return entity;
+    } catch (Exception e) {
+        if (et.isActive()) et.rollback();
+        throw e;
+    } finally {
+        em.close();
+    }
   }
 
   /**
@@ -69,7 +75,12 @@ public class CRUDRepository<T, ID> {
    * @return found entity or {@code null} if absent
    */
   public T read(ID id) {
-    return em.find(entityClass, id);
+    EntityManager em = PersistenceManager.getEntityManager();
+    try {
+        return em.find(entityClass, id);
+    } finally {
+        em.close();
+    }
   }
 
   /**
@@ -78,8 +89,12 @@ public class CRUDRepository<T, ID> {
    * @return list of all entities
    */
   public List<T> read() {
-    return em.createQuery("FROM " + getEntityName(), entityClass)
-        .getResultList();
+    EntityManager em = PersistenceManager.getEntityManager();
+    try {
+        return em.createQuery("FROM " + getEntityName(), entityClass).getResultList();
+    } finally {
+        em.close();
+    }
   }
 
   /**
@@ -89,10 +104,19 @@ public class CRUDRepository<T, ID> {
    * @return updated entity
    */
   public T update(T entity) {
-    em.getTransaction().begin();
-    em.merge(entity);
-    em.getTransaction().commit();
-    return entity;
+    EntityManager em = PersistenceManager.getEntityManager();
+    EntityTransaction et = em.getTransaction();
+    try {
+        et.begin();
+        T merged = em.merge(entity);
+        et.commit();
+        return merged;
+    } catch (Exception e) {
+        if (et.isActive()) et.rollback();
+        throw e;
+    } finally {
+        em.close();
+    }
   }
 
   /**
@@ -102,14 +126,22 @@ public class CRUDRepository<T, ID> {
    * @return deleted entity
    */
   public T delete(ID id) {
-    em.getTransaction().begin();
-    T entity = em.find(entityClass, id);
-    if (entity == null) {
-      return null;
+    EntityManager em = PersistenceManager.getEntityManager();
+    EntityTransaction et = em.getTransaction();
+    try {
+        et.begin();
+        T entity = em.find(entityClass, id);
+        if (entity != null) {
+            em.remove(entity);
+        }
+        et.commit();
+        return entity;
+    } catch (Exception e) {
+        if (et.isActive()) et.rollback();
+        throw e;
+    } finally {
+        em.close();
     }
-    em.remove(entity);
-    em.getTransaction().commit();
-    return entity;
   }
 
 }

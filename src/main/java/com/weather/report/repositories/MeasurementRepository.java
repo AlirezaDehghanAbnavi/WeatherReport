@@ -1,10 +1,11 @@
 package com.weather.report.repositories;
 
+import com.weather.report.model.entities.Measurement;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-
-import com.weather.report.model.entities.Measurement;
+import java.util.stream.Collectors;
 
 public class MeasurementRepository extends CRUDRepository<Measurement, Long> {
 
@@ -16,7 +17,6 @@ public class MeasurementRepository extends CRUDRepository<Measurement, Long> {
   }
 
   public List<Measurement> readByNetwork(String networkCode, String startDateTime, String endDateTime) {
-
     LocalDateTime start = startDateTime != null ? LocalDateTime.parse(startDateTime, FORMATTER) : null;
     LocalDateTime end = endDateTime != null ? LocalDateTime.parse(endDateTime, FORMATTER) : null;
 
@@ -26,4 +26,17 @@ public class MeasurementRepository extends CRUDRepository<Measurement, Long> {
             && (end == null || !m.getTimestamp().isAfter(end)))
         .toList();
   }
+
+  public List<Measurement> readByGateway(String gatewayCode, String startDateTime, String endDateTime) {
+    LocalDateTime start = startDateTime != null ? LocalDateTime.parse(startDateTime, FORMATTER) : null;
+    LocalDateTime end = endDateTime != null ? LocalDateTime.parse(endDateTime, FORMATTER) : null;
+
+    return read().stream()
+        .filter(m -> gatewayCode.equals(m.getGatewayCode()))
+        .filter(m -> (start == null || !m.getTimestamp().isBefore(start))
+            && (end == null || !m.getTimestamp().isAfter(end)))
+        .collect(Collectors.toList());
+  }
+
+
 }
