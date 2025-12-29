@@ -1,4 +1,4 @@
-package com.weather.report.reports;
+package com.weather.report.reports.Impl;
 
 import com.weather.report.reports.Report.Range;
 

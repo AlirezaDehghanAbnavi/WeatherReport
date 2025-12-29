@@ -3,6 +3,8 @@ package com.weather.report.reports;
 import com.weather.report.model.entities.Gateway;
 import com.weather.report.model.entities.Measurement;
 import com.weather.report.model.entities.Parameter;
+import com.weather.report.reports.Impl.RangeImpl;
+
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
