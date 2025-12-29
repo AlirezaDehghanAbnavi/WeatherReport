@@ -1,7 +1,9 @@
 package com.weather.report.operations;
 
 import com.weather.report.model.entities.User;
+import com.weather.report.operations.Impl.GatewayOperationsImpl;
 import com.weather.report.operations.Impl.NetworkOperationImpl;
+import com.weather.report.operations.Impl.SensorOperationsImplementation;
 import com.weather.report.repositories.CRUDRepository;
 import com.weather.report.repositories.GatewayRepository;
 import com.weather.report.repositories.MeasurementRepository;

@@ -1,4 +1,4 @@
-package com.weather.report.operations;
+package com.weather.report.operations.Impl;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -22,6 +22,7 @@ import com.weather.report.model.entities.Measurement;
 import com.weather.report.model.entities.Sensor;
 import com.weather.report.model.entities.Threshold;
 import com.weather.report.model.entities.User;
+import com.weather.report.operations.SensorOperations;
 import com.weather.report.repositories.CRUDRepository;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.reports.Report;
