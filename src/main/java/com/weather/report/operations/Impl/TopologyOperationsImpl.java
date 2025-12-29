@@ -14,19 +14,23 @@ import com.weather.report.operations.TopologyOperations;
 import com.weather.report.repositories.GatewayRepository;
 import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.UserRepository;
+import com.weather.report.repositories.SensorRepository;
 
 public class TopologyOperationsImpl implements TopologyOperations {
     private static final String NETWORK_CODE = "NET_\\d{2}";
     private static final String GATEWAY_CODE = "GW_\\d{4}";
+    private static final String SENSOR_CODE = "^S_\\d{6}$";
     private final NetworkRepository networkRepository;
     private final GatewayRepository gatewayRepository;
     private final UserRepository userRepository;
+    private final SensorRepository sensorRepository;
 
     public TopologyOperationsImpl(NetworkRepository networkRepository, GatewayRepository gatewayRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository, SensorRepository sensorRepository) {
         this.networkRepository = networkRepository;
         this.gatewayRepository = gatewayRepository;
         this.userRepository = userRepository;
+        this.sensorRepository = sensorRepository;
     }
 
     /**
@@ -121,22 +125,82 @@ public class TopologyOperationsImpl implements TopologyOperations {
     @Override
     public Collection<Sensor> getGatewaySensors(String gatewayCode)
             throws InvalidInputDataException, ElementNotFoundException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getGatewaySensors'");
+
+        if (gatewayCode == null || !gatewayCode.matches(GATEWAY_CODE)) {
+            throw new InvalidInputDataException("Code must match GW_####");
+        }
+
+        Gateway gateway = gatewayRepository.read(gatewayCode);
+
+        if (gateway == null) {
+            throw new ElementNotFoundException("Gateway not found");
+        }
+
+        return gateway.getSensors();
     }
 
     @Override
     public Gateway connectSensor(String sensorCode, String gatewayCode, String username)
             throws ElementNotFoundException, UnauthorizedException, InvalidInputDataException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'connectSensor'");
+
+        if (sensorCode == null || !sensorCode.matches(SENSOR_CODE)) {
+            throw new InvalidInputDataException("Code must match S_######");
+        }
+
+        if (gatewayCode == null || !gatewayCode.matches(GATEWAY_CODE)) {
+            throw new InvalidInputDataException("Code must match GW_####");
+        }
+
+        Sensor sensor = sensorRepository.read(sensorCode);
+        if (sensor == null) {
+            throw new ElementNotFoundException("Sensor not found");
+        }
+
+        Gateway gateway = gatewayRepository.read(gatewayCode);
+        if (gateway == null) {
+            throw new ElementNotFoundException("Gateway not found");
+        }
+
+        if (!isMaintainer(username)) {
+            throw new UnauthorizedException("User not authorized");
+        }
+
+        gateway.addSensor(sensor);
+        sensorRepository.update(sensor);
+
+        return gateway;
     }
 
     @Override
     public Gateway disconnectSensor(String sensorCode, String gatewayCode, String username)
             throws ElementNotFoundException, UnauthorizedException, InvalidInputDataException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'disconnectSensor'");
+
+        if (sensorCode == null || !sensorCode.matches(SENSOR_CODE)) {
+            throw new InvalidInputDataException("Code must match S_######");
+        }
+
+        if (gatewayCode == null || !gatewayCode.matches(GATEWAY_CODE)) {
+            throw new InvalidInputDataException("Code must match GW_####");
+        }
+
+        Sensor sensor = sensorRepository.read(sensorCode);
+        if (sensor == null) {
+            throw new ElementNotFoundException("Sensor not found");
+        }
+
+        Gateway gateway = gatewayRepository.read(gatewayCode);
+        if (gateway == null) {
+            throw new ElementNotFoundException("Gateway not found");
+        }
+
+        if (!isMaintainer(username)) {
+            throw new UnauthorizedException("User not authorized");
+        }
+
+        gateway.removeSensor(sensor);
+        sensorRepository.update(sensor);
+
+        return gateway;
     }
 
 }

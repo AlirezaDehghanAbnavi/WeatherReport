@@ -8,6 +8,7 @@ import com.weather.report.repositories.GatewayRepository;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.OperatorRepository;
+import com.weather.report.repositories.SensorRepository;
 import com.weather.report.repositories.UserRepository;
 
 /**
@@ -23,6 +24,7 @@ public final class OperationsFactory {
   private static final MeasurementRepository measurementRepository = new MeasurementRepository();
   private static final NetworkRepository networkRepository = new NetworkRepository();
   private static final OperatorRepository operatorRepository = new OperatorRepository();
+  private static final SensorRepository sensorRepository = new SensorRepository();
 
   private OperationsFactory() {
     // utility class
@@ -53,7 +55,7 @@ public final class OperationsFactory {
    * @return implementation of {@link TopologyOperations} configured for R4
    */
   public static TopologyOperations getTopologyOperations() {
-    return new TopologyOperationsImpl(networkRepository, gatewayRepository, userRepository);
+    return new TopologyOperationsImpl(networkRepository, gatewayRepository, userRepository, sensorRepository);
   }
 
 }

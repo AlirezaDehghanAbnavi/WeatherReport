@@ -88,7 +88,7 @@ public class Gateway extends Timestamped {
     sensor.setGateway(this);
   }
 
-  public void removeGateway(Sensor sensor) {
+  public void removeSensor(Sensor sensor) {
     sensors.remove(sensor);
     sensor.setGateway(null);
   }
