@@ -1,14 +1,13 @@
 package com.weather.report.operations;
 
-import com.weather.report.model.entities.User;
 import com.weather.report.operations.Impl.GatewayOperationsImpl;
 import com.weather.report.operations.Impl.NetworkOperationImpl;
-import com.weather.report.operations.Impl.SensorOperationsImplementation;
-import com.weather.report.repositories.CRUDRepository;
+import com.weather.report.operations.Impl.SensorOperationsImpl;
 import com.weather.report.repositories.GatewayRepository;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.OperatorRepository;
+import com.weather.report.repositories.UserRepository;
 
 /**
  * Central factory providing concrete implementations of the operations
@@ -18,9 +17,11 @@ import com.weather.report.repositories.OperatorRepository;
  */
 public final class OperationsFactory {
 
-  private static final GatewayRepository gatewayRepo = new GatewayRepository();
-  private static final CRUDRepository<User, String> userRepo = new CRUDRepository<>(User.class);
-  private static final MeasurementRepository measurementRepo = new MeasurementRepository();
+  private static final GatewayRepository gatewayRepository = new GatewayRepository();
+  private static final UserRepository userRepository = new UserRepository();
+  private static final MeasurementRepository measurementRepository = new MeasurementRepository();
+  private static final NetworkRepository networkRepository = new NetworkRepository();
+  private static final OperatorRepository operatorRepository = new OperatorRepository();
 
   private OperationsFactory() {
     // utility class
@@ -30,24 +31,24 @@ public final class OperationsFactory {
    * @return implementation of {@link NetworkOperations} configured for R1/R4
    */
   public static NetworkOperations getNetworkOperations() {
-    NetworkRepository NetworkRepository = new NetworkRepository();
-    OperatorRepository OperatorRepository = new OperatorRepository();
-    MeasurementRepository measurementRepository = new MeasurementRepository();
-    return new NetworkOperationImpl(NetworkRepository, OperatorRepository, measurementRepository);
+    // NetworkRepository networkRepository = new NetworkRepository();
+    // OperatorRepository operatorRepository = new OperatorRepository();
+    // MeasurementRepository measurementRepository = new MeasurementRepository();
+    return new NetworkOperationImpl(networkRepository, operatorRepository, measurementRepository);
   }
 
   /**
    * @return implementation of {@link GatewayOperations} configured for R2/R4
    */
   public static GatewayOperations getGatewayOperations() {
-    return new GatewayOperationsImpl(gatewayRepo, userRepo, measurementRepo);
+    return new GatewayOperationsImpl(gatewayRepository, userRepository, measurementRepository);
   }
 
   /**
    * @return implementation of {@link SensorOperations} configured for R3/R4
    */
   public static SensorOperations getSensorOperations() {
-    return new SensorOperationsImplementation();
+    return new SensorOperationsImpl();
   }
 
   /**

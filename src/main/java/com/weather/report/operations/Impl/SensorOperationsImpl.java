@@ -30,7 +30,7 @@ import com.weather.report.reports.SensorReport;
 import com.weather.report.reports.SensorReportImpl;
 import com.weather.report.services.AlertingService;
 
-public class SensorOperationsImplementation implements SensorOperations {
+public class SensorOperationsImpl implements SensorOperations {
 
   private static final String SENSOR_CODE_REGEX = "^S_\\d{6}$";
   private final CRUDRepository<Sensor, String> sensorRepository = new CRUDRepository<>(Sensor.class);
