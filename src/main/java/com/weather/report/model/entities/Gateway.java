@@ -2,6 +2,8 @@ package com.weather.report.model.entities;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.weather.report.model.Timestamped;
 import jakarta.persistence.*;
@@ -28,6 +30,9 @@ public class Gateway extends Timestamped {
   @ManyToOne
   @JoinColumn(name = "network_code")
   private Network network;
+
+  @OneToMany(mappedBy = "gateway", fetch = FetchType.EAGER)
+  private Set<Sensor> sensors = new HashSet<>();
 
   public Gateway() {
   }
@@ -70,7 +75,21 @@ public class Gateway extends Timestamped {
     return description;
   }
 
-  public void setNetwork(Network network){
+  public void setNetwork(Network network) {
     this.network = network;
+  }
+
+  public Set<Sensor> getSensors() {
+    return sensors;
+  }
+
+  public void addSensor(Sensor sensor) {
+    sensors.add(sensor);
+    sensor.setGateway(this);
+  }
+
+  public void removeGateway(Sensor sensor) {
+    sensors.remove(sensor);
+    sensor.setGateway(null);
   }
 }

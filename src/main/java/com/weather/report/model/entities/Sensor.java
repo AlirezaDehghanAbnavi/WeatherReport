@@ -6,6 +6,8 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 
 import jakarta.persistence.Table;
@@ -26,6 +28,10 @@ public class Sensor extends Timestamped {
 
   @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
   private Threshold threshold;
+
+  @ManyToOne
+  @JoinColumn(name = "gateway_code")
+  private Gateway gateway;
 
   Sensor() {
     // for JPA
@@ -63,6 +69,10 @@ public class Sensor extends Timestamped {
 
   public void setThreshold(Threshold threshold) {
     this.threshold = threshold;
+  }
+
+  public void setGateway(Gateway gateway) {
+    this.gateway = gateway;
   }
 
 }
