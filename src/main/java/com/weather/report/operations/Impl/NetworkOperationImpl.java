@@ -25,8 +25,6 @@ import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.OperatorRepository;
 import com.weather.report.services.AlertingService;
 
-import jakarta.transaction.Transactional;
-
 public class NetworkOperationImpl implements NetworkOperations {
     private final NetworkRepository networkRepository;
     private final MeasurementRepository measurementRepository;
@@ -48,7 +46,6 @@ public class NetworkOperationImpl implements NetworkOperations {
     }
 
     @Override
-    @Transactional
     public Network createNetwork(String code, String name, String description, String username)
             throws IdAlreadyInUseException, InvalidInputDataException, UnauthorizedException {
         if (code == null || !code.matches(NETWORK_CODE)) {
@@ -73,7 +70,6 @@ public class NetworkOperationImpl implements NetworkOperations {
     }
 
     @Override
-    @Transactional
     public Network updateNetwork(String code, String name, String description, String username)
             throws InvalidInputDataException, ElementNotFoundException, UnauthorizedException {
 
@@ -101,7 +97,6 @@ public class NetworkOperationImpl implements NetworkOperations {
     }
 
     @Override
-    @Transactional
     public Network deleteNetwork(String code, String username)
             throws InvalidInputDataException, ElementNotFoundException, UnauthorizedException {
 
@@ -136,7 +131,6 @@ public class NetworkOperationImpl implements NetworkOperations {
     }
 
     @Override
-    @Transactional
     public Operator createOperator(String firstName, String lastName, String email, String phoneNumber, String username)
             throws InvalidInputDataException, IdAlreadyInUseException, UnauthorizedException {
         if (!isMaintainer(username)) {
@@ -158,7 +152,6 @@ public class NetworkOperationImpl implements NetworkOperations {
     }
 
     @Override
-    @Transactional
     public Network addOperatorToNetwork(String networkCode, String operatorEmail, String username)
             throws ElementNotFoundException, InvalidInputDataException, UnauthorizedException {
         if (networkCode == null || operatorEmail == null || username == null) {
@@ -182,16 +175,14 @@ public class NetworkOperationImpl implements NetworkOperations {
     }
 
     @Override
-    @Transactional
     public NetworkReport getNetworkReport(String code, String startDate, String endDate)
             throws InvalidInputDataException, ElementNotFoundException {
         if (code == null) {
             throw new InvalidInputDataException("Network Code is missing");
         }
 
-        Network network = networkRepository.read(code);
-        if (network == null) {
-            throw new ElementNotFoundException("Network or Operator does not exist");
+        if (networkRepository.read(code) == null) {
+            throw new ElementNotFoundException("Network not found");
         }
 
         List<Measurement> measurements = measurementRepository.readByNetwork(code, startDate, endDate);

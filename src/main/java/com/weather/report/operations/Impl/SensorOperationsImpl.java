@@ -1,4 +1,4 @@
-package com.weather.report.operations;
+package com.weather.report.operations.Impl;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -22,14 +22,15 @@ import com.weather.report.model.entities.Measurement;
 import com.weather.report.model.entities.Sensor;
 import com.weather.report.model.entities.Threshold;
 import com.weather.report.model.entities.User;
+import com.weather.report.operations.SensorOperations;
 import com.weather.report.repositories.CRUDRepository;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.reports.Report;
 import com.weather.report.reports.SensorReport;
-import com.weather.report.reports.SensorReportImpl;
+import com.weather.report.reports.Impl.SensorReportImpl;
 import com.weather.report.services.AlertingService;
 
-public class SensorOperationsImplementation implements SensorOperations {
+public class SensorOperationsImpl implements SensorOperations {
 
   private static final String SENSOR_CODE_REGEX = "^S_\\d{6}$";
   private final CRUDRepository<Sensor, String> sensorRepository = new CRUDRepository<>(Sensor.class);

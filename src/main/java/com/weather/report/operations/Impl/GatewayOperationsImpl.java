@@ -1,12 +1,13 @@
-package com.weather.report.operations;
+package com.weather.report.operations.Impl;
 
 import com.weather.report.exceptions.*;
 import com.weather.report.model.entities.Gateway;
 import com.weather.report.model.entities.Parameter;
 import com.weather.report.model.entities.User;
+import com.weather.report.operations.GatewayOperations;
 import com.weather.report.model.UserType;
 import com.weather.report.reports.GatewayReport;
-import com.weather.report.reports.GatewayReportImpl;
+import com.weather.report.reports.Impl.GatewayReportImpl;
 import com.weather.report.repositories.CRUDRepository;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.services.AlertingService;

@@ -1,9 +1,11 @@
-package com.weather.report.reports;
+package com.weather.report.reports.Impl;
 
 import java.util.List;
 import java.util.SortedMap;
 
 import com.weather.report.model.entities.Measurement;
+import com.weather.report.reports.Report;
+import com.weather.report.reports.SensorReport;
 
 public class SensorReportImpl implements SensorReport {
 
