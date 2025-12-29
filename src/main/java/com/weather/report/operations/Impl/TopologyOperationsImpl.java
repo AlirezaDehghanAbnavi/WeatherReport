@@ -9,14 +9,30 @@ import com.weather.report.model.entities.Gateway;
 import com.weather.report.model.entities.Network;
 import com.weather.report.model.entities.Sensor;
 import com.weather.report.operations.TopologyOperations;
+import com.weather.report.repositories.NetworkRepository;
 
 public class TopologyOperationsImpl implements TopologyOperations {
+    private static final String NETWORK_CODE = "NET_\\d{2}";
+    private static final String GATEWAY_CODE = "GW_\\d{4}";
+    private final NetworkRepository networkRepository;
+
+    public TopologyOperationsImpl(NetworkRepository networkRepository) {
+        this.networkRepository = networkRepository;
+    }
 
     @Override
     public Collection<Gateway> getNetworkGateways(String networkCode)
             throws InvalidInputDataException, ElementNotFoundException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getNetworkGateways'");
+
+        if (networkCode == null || !networkCode.matches(NETWORK_CODE)) {
+            throw new InvalidInputDataException("Code must match NET_##");
+        }
+
+        if (networkRepository.read(networkCode) == null) {
+            throw new ElementNotFoundException("Network not found");
+        }
+
+        return null;
     }
 
     @Override
@@ -53,5 +69,5 @@ public class TopologyOperationsImpl implements TopologyOperations {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'disconnectSensor'");
     }
-    
+
 }

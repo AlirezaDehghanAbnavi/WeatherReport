@@ -27,7 +27,7 @@ import com.weather.report.repositories.CRUDRepository;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.reports.Report;
 import com.weather.report.reports.SensorReport;
-import com.weather.report.reports.SensorReportImpl;
+import com.weather.report.reports.Impl.SensorReportImpl;
 import com.weather.report.services.AlertingService;
 
 public class SensorOperationsImpl implements SensorOperations {

@@ -3,6 +3,7 @@ package com.weather.report.operations;
 import com.weather.report.operations.Impl.GatewayOperationsImpl;
 import com.weather.report.operations.Impl.NetworkOperationImpl;
 import com.weather.report.operations.Impl.SensorOperationsImpl;
+import com.weather.report.operations.Impl.TopologyOperationsImpl;
 import com.weather.report.repositories.GatewayRepository;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.repositories.NetworkRepository;
@@ -31,9 +32,6 @@ public final class OperationsFactory {
    * @return implementation of {@link NetworkOperations} configured for R1/R4
    */
   public static NetworkOperations getNetworkOperations() {
-    // NetworkRepository networkRepository = new NetworkRepository();
-    // OperatorRepository operatorRepository = new OperatorRepository();
-    // MeasurementRepository measurementRepository = new MeasurementRepository();
     return new NetworkOperationImpl(networkRepository, operatorRepository, measurementRepository);
   }
 
@@ -55,7 +53,7 @@ public final class OperationsFactory {
    * @return implementation of {@link TopologyOperations} configured for R4
    */
   public static TopologyOperations getTopologyOperations() {
-    return null;
+    return new TopologyOperationsImpl(networkRepository);
   }
 
 }
