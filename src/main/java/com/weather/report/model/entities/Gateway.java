@@ -70,4 +70,7 @@ public class Gateway extends Timestamped {
     return description;
   }
 
+  public void setNetwork(Network network){
+    this.network = network;
+  }
 }

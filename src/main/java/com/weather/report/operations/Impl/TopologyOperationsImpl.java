@@ -22,7 +22,8 @@ public class TopologyOperationsImpl implements TopologyOperations {
     private final GatewayRepository gatewayRepository;
     private final UserRepository userRepository;
 
-    public TopologyOperationsImpl(NetworkRepository networkRepository, GatewayRepository gatewayRepository, UserRepository userRepository) {
+    public TopologyOperationsImpl(NetworkRepository networkRepository, GatewayRepository gatewayRepository,
+            UserRepository userRepository) {
         this.networkRepository = networkRepository;
         this.gatewayRepository = gatewayRepository;
         this.userRepository = userRepository;
@@ -33,7 +34,7 @@ public class TopologyOperationsImpl implements TopologyOperations {
      */
     private boolean isMaintainer(String username) {
         User user = userRepository.read(username);
-        return user != null && user.getType() != UserType.MAINTAINER;
+        return user != null && user.getType() == UserType.MAINTAINER;
     }
 
     @Override
@@ -44,11 +45,11 @@ public class TopologyOperationsImpl implements TopologyOperations {
             throw new InvalidInputDataException("Code must match NET_##");
         }
 
-        if (networkRepository.read(networkCode) == null) {
+        Network network = networkRepository.read(networkCode);
+
+        if (network == null) {
             throw new ElementNotFoundException("Network not found");
         }
-
-        Network network = networkRepository.read(networkCode);
 
         return network.getGateways();
     }
@@ -65,27 +66,56 @@ public class TopologyOperationsImpl implements TopologyOperations {
             throw new InvalidInputDataException("Code must match GW_####");
         }
 
-        if (!isMaintainer(username)){
-            throw new UnauthorizedException("User not authorized");
-        }
-
-        if (networkRepository.read(networkCode) == null) {
+        Network network = networkRepository.read(networkCode);
+        if (network == null) {
             throw new ElementNotFoundException("Network not found");
         }
 
-        Network network = networkRepository.read(networkCode);
         Gateway gateway = gatewayRepository.read(gatewayCode);
+        if (gateway == null) {
+            throw new ElementNotFoundException("Gateway not found");
+        }
+
+        if (!isMaintainer(username)) {
+            throw new UnauthorizedException("User not authorized");
+        }
+
         network.addGateway(gateway);
+        gatewayRepository.update(gateway);
 
         return network;
-
     }
 
     @Override
     public Network disconnectGateway(String networkCode, String gatewayCode, String username)
             throws ElementNotFoundException, UnauthorizedException, InvalidInputDataException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'disconnectGateway'");
+
+        if (networkCode == null || !networkCode.matches(NETWORK_CODE)) {
+            throw new InvalidInputDataException("Code must match NET_##");
+        }
+
+        if (gatewayCode == null || !gatewayCode.matches(GATEWAY_CODE)) {
+            throw new InvalidInputDataException("Code must match GW_####");
+        }
+
+        Network network = networkRepository.read(networkCode);
+        if (network == null) {
+            throw new ElementNotFoundException("Network not found");
+        }
+
+        Gateway gateway = gatewayRepository.read(gatewayCode);
+        if (gateway == null) {
+            throw new ElementNotFoundException("Gateway not found");
+        }
+
+        if (!isMaintainer(username)) {
+            throw new UnauthorizedException("User not authorized");
+        }
+
+        network.removeGateway(gateway);
+        gatewayRepository.update(gateway);
+
+        return network;
     }
 
     @Override

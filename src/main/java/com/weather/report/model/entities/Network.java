@@ -32,7 +32,7 @@ public class Network extends Timestamped {
   @ManyToMany(fetch = FetchType.EAGER)
   private Set<Operator> operators = new HashSet<>();
 
-  @OneToMany(fetch = FetchType.EAGER)
+  @OneToMany(mappedBy = "network", fetch = FetchType.EAGER)
   private Set<Gateway> gateways = new HashSet<>();
 
   public Network() {
@@ -83,9 +83,11 @@ public class Network extends Timestamped {
 
   public void addGateway(Gateway gateway){
     gateways.add(gateway);
+    gateway.setNetwork(this);
   }
 
   public void removeGateway(Gateway gateway) {
     gateways.remove(gateway);
+    gateway.setNetwork(null);
   }
 }
