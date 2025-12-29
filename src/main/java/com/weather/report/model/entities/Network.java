@@ -9,6 +9,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 /// A _monitoring network_ that represents a logical set of system elements.
@@ -30,6 +31,9 @@ public class Network extends Timestamped {
 
   @ManyToMany(fetch = FetchType.EAGER)
   private Set<Operator> operators = new HashSet<>();
+
+  @OneToMany(fetch = FetchType.EAGER)
+  private Set<Gateway> gateways = new HashSet<>();
 
   public Network() {
     // JPA requirement
@@ -71,5 +75,17 @@ public class Network extends Timestamped {
 
   public void removeOperator(Operator operator) {
     operators.remove(operator);
+  }
+
+  public Set<Gateway> getGateways(){
+    return gateways;
+  }
+
+  public void addGateway(Gateway gateway){
+    gateways.add(gateway);
+  }
+
+  public void removeGateway(Gateway gateway) {
+    gateways.remove(gateway);
   }
 }

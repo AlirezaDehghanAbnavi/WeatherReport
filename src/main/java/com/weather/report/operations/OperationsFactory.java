@@ -53,7 +53,7 @@ public final class OperationsFactory {
    * @return implementation of {@link TopologyOperations} configured for R4
    */
   public static TopologyOperations getTopologyOperations() {
-    return new TopologyOperationsImpl(networkRepository);
+    return new TopologyOperationsImpl(networkRepository, gatewayRepository, userRepository);
   }
 
 }

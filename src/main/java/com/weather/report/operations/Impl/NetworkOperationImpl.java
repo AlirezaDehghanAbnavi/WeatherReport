@@ -181,9 +181,8 @@ public class NetworkOperationImpl implements NetworkOperations {
             throw new InvalidInputDataException("Network Code is missing");
         }
 
-        Network network = networkRepository.read(code);
-        if (network == null) {
-            throw new ElementNotFoundException("Network or Operator does not exist");
+        if (networkRepository.read(code) == null) {
+            throw new ElementNotFoundException("Network not found");
         }
 
         List<Measurement> measurements = measurementRepository.readByNetwork(code, startDate, endDate);
