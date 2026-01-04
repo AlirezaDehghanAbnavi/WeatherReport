@@ -12,9 +12,11 @@ import com.weather.report.exceptions.ElementNotFoundException;
 import com.weather.report.exceptions.IdAlreadyInUseException;
 import com.weather.report.exceptions.InvalidInputDataException;
 import com.weather.report.exceptions.UnauthorizedException;
+import com.weather.report.model.UserType;
 import com.weather.report.model.entities.Measurement;
 import com.weather.report.model.entities.Network;
 import com.weather.report.model.entities.Operator;
+import com.weather.report.model.entities.User;
 import com.weather.report.operations.NetworkOperations;
 import com.weather.report.reports.NetworkReport;
 import com.weather.report.reports.Report.Range;
@@ -23,26 +25,30 @@ import com.weather.report.reports.helper.NetworkReportHelper;
 import com.weather.report.repositories.MeasurementRepository;
 import com.weather.report.repositories.NetworkRepository;
 import com.weather.report.repositories.OperatorRepository;
+import com.weather.report.repositories.UserRepository;
 import com.weather.report.services.AlertingService;
 
 public class NetworkOperationImpl implements NetworkOperations {
     private final NetworkRepository networkRepository;
     private final MeasurementRepository measurementRepository;
     private final OperatorRepository operatorRepository;
+    private final UserRepository userRepository;
     private static final String NETWORK_CODE = "NET_\\d{2}";
 
     public NetworkOperationImpl(NetworkRepository networkRepository, OperatorRepository operatorRepository,
-            MeasurementRepository measurementRepository) {
+            MeasurementRepository measurementRepository, UserRepository userRepository) {
         this.networkRepository = networkRepository;
         this.measurementRepository = measurementRepository;
         this.operatorRepository = operatorRepository;
+        this.userRepository = userRepository;
     }
 
     /**
      * @return false if username is null, unknown, or not a maintainer
      */
     private boolean isMaintainer(String username) {
-        return username != null && !"viewer".equals(username);
+        User user = userRepository.read(username);
+        return username != null && !user.getType().equals(UserType.VIEWER);
     }
 
     @Override

@@ -34,7 +34,7 @@ public final class OperationsFactory {
    * @return implementation of {@link NetworkOperations} configured for R1/R4
    */
   public static NetworkOperations getNetworkOperations() {
-    return new NetworkOperationImpl(networkRepository, operatorRepository, measurementRepository);
+    return new NetworkOperationImpl(networkRepository, operatorRepository, measurementRepository, userRepository);
   }
 
   /**
